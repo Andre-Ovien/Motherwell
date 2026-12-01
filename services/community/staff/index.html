@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Community moderation · MotherWell</title>
+  <link rel="stylesheet" href="/staff/style.css">
+  <script type="module" src="/staff/app.js"></script>
+</head>
+<body data-actor="__COMMUNITY_ACTOR_ID__" data-binding="__COMMUNITY_BROWSER_BINDING__" data-csrf="__COMMUNITY_CSRF_TOKEN__" data-queue="__COMMUNITY_INITIAL_QUEUE__">
+  <div class="desktop-required">Open Community moderation on a desktop computer.</div>
+  <div class="workspace">
+    <header><div><p class="eyebrow">MOTHERWELL · STAFF</p><h1>Community moderation</h1></div><button id="refresh" type="button">Refresh</button></header>
+    <p id="status" role="status" aria-live="polite">Checking this staff session…</p>
+    <nav aria-label="Moderation queues"><button id="posts" type="button" aria-pressed="true">Posts</button><button id="reports" type="button" aria-pressed="false">Reports</button><label>Show <select id="filter" aria-label="Queue status"><option value="">All</option></select></label></nav>
+    <div id="pending" class="pending" hidden><p>A request is awaiting confirmation. Retry keeps the original action.</p><button id="retry" type="button">Retry</button><button id="abandon" type="button">Stop retrying and refresh</button></div>
+    <main><section class="queue" aria-label="Queue"><div id="items"></div><button id="next" type="button" hidden>More records</button></section><section class="detail" id="detail" aria-label="Selected record"><h2>Select a record</h2><p>Review a post or report before taking an action.</p></section></main>
+    <button id="reload" type="button" hidden>Reload this workspace</button>
+  </div>
+</body>
+</html>
