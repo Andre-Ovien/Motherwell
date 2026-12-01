@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MotherWell · Encrypted care inbox</title>
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="brand" href="/">MotherWell <span>Care inbox</span></a
+      ><span class="development">Local utility · validation in progress</span
+      ><button id="sign-out" class="quiet" hidden>Lock and sign out</button>
+    </header>
+    <main>
+      <section id="sign-in-view" class="auth-card">
+        <p class="eyebrow">Private care-team messaging</p>
+        <h1>Sign in securely.</h1>
+        <p class="muted">
+          Use your existing staff account and authenticator. This utility does
+          not grant care assignments.
+        </p>
+        <form id="sign-in-form">
+          <label
+            >Email<input
+              id="email"
+              type="email"
+              autocomplete="username"
+              maxlength="254"
+              required /></label
+          ><label
+            >Password<input
+              id="password"
+              type="password"
+              autocomplete="current-password"
+              maxlength="128"
+              required /></label
+          ><button type="submit" class="primary">Continue</button>
+        </form>
+        <form id="mfa-form" hidden>
+          <label
+            >Authenticator code<input
+              id="mfa-code"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9]{6}"
+              minlength="6"
+              maxlength="6"
+              required /></label
+          ><button type="submit" class="primary">Verify and continue</button
+          ><button id="cancel-mfa" type="button" class="quiet">
+            Back to sign in
+          </button>
+        </form>
+        <p id="auth-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+      <section id="unlock-view" class="auth-card" hidden>
+        <p class="eyebrow">Endpoint encryption</p>
+        <h1>Unlock this device.</h1>
+        <p id="device-status" class="muted"></p>
+        <form id="unlock-form">
+          <label
+            >Local unlock code<input
+              id="unlock-code"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+              required
+          /></label>
+          <div class="row">
+            <button id="new-unlock" type="button" class="quiet">
+              Create an unlock code</button
+            ><button id="reveal-unlock" type="button" class="quiet">
+              Show code</button
+            ><button id="copy-unlock" type="button" class="quiet">Copy</button>
+          </div>
+          <p class="muted small">
+            Keep this code offline. It unlocks the encrypted browser store and
+            is never uploaded. A password reset or administrator cannot recover
+            this history. Missing storage needs a new device and fresh
+            verification.
+          </p>
+          <button type="submit" class="primary">Unlock care inbox</button>
+        </form>
+        <p
+          id="unlock-status"
+          class="status"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+      <section id="workspace" class="workspace" hidden>
+        <aside class="inbox-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Your assigned care</p>
+              <h1>Requests</h1>
+            </div>
+            <button
+              id="refresh-inbox"
+              class="icon-button"
+              aria-label="Refresh assigned requests"
+            >
+              ↻
+            </button>
+          </div>
+          <p id="inbox-status" class="status small" role="status"></p>
+          <div id="inbox-list" class="inbox-list"></div>
+          <div class="identity-summary">
+            <span id="signed-in-name"></span
+            ><span class="muted small"
+              >Only your current care assignments are visible.</span
+            >
+          </div>
+        </aside>
+        <section class="conversation-panel">
+          <div class="conversation-header">
+            <div>
+              <h2 id="conversation-title">Choose a care request</h2>
+              <p id="conversation-state" class="muted small">
+                Messages remain encrypted between verified endpoints.
+              </p>
+            </div>
+            <button id="claim-request" class="primary small-button" hidden>
+              Accept request
+            </button>
+          </div>
+          <p id="conversation-notice" class="notice" role="status">
+            Select an assigned request from the inbox.
+          </p>
+          <div
+            id="message-list"
+            class="messages"
+            role="log"
+            aria-label="Decrypted conversation"
+          ></div>
+          <form id="message-form" class="composer">
+            <label class="sr-only" for="message-input">Encrypted reply</label
+            ><textarea
+              id="message-input"
+              rows="2"
+              maxlength="8000"
+              placeholder="Verify the member's device before replying"
+              disabled
+            ></textarea>
+            <div class="composer-bottom">
+              <span id="send-state" class="muted small"
+                >Encryption is locked.</span
+              >
+              <div class="row">
+                <button id="discard-pending" type="button" class="quiet" hidden>
+                  Stop retrying</button
+                ><button
+                  id="send-message"
+                  type="submit"
+                  class="primary"
+                  disabled
+                >
+                  Send encrypted reply
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+        <aside class="trust-panel">
+          <p class="eyebrow">Device verification</p>
+          <h2>Trust before text.</h2>
+          <p class="muted small">
+            Compare fingerprints directly with the member through a trusted
+            channel. A key returned by the server is not proof of identity.
+          </p>
+          <div class="fingerprint-card">
+            <h3>Your device</h3>
+            <p id="own-device" class="mono small"></p>
+            <pre id="own-fingerprint" class="fingerprint"></pre>
+            <button id="copy-fingerprint" class="quiet">
+              Copy your fingerprint
+            </button>
+          </div>
+          <div id="peer-devices"></div>
+          <p id="trust-status" class="status small" role="status"></p>
+          <p class="muted small recovery-note">
+            No attachments, recordings, clinical AI, or automatic provider
+            assignment. An accepted request does not imply continuous
+            monitoring.
+          </p>
+        </aside>
+      </section>
+    </main>
+    <script type="module" src="/browser.js"></script>
+  </body>
+</html>
