@@ -1,0 +1,51 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}Add staff{% endblock %}
+{% block content %}
+<div class="staff-invite-layout">
+  <section class="staff-invite-details" aria-labelledby="workspace-title">
+    <a class="button secondary staff-invite-back" href="{% url 'staff_dashboard:admin_accounts' %}">
+      <span aria-hidden="true">←</span> Back to accounts
+    </a>
+    <p class="staff-invite-intro">Send an invitation to set up dashboard access.</p>
+    <form method="post" class="staff-invite-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {{ form.action_key.errors }}
+      {{ form.action_key }}
+      <div>{{ form.email.as_field_group }}</div>
+      <div class="staff-invite-names">
+        <div>{{ form.first_name.as_field_group }}</div>
+        <div>{{ form.last_name.as_field_group }}</div>
+      </div>
+      <div>{{ form.role.as_field_group }}</div>
+      <button class="button" type="submit">Send invitation</button>
+    </form>
+  </section>
+  <aside class="staff-invite-roster" aria-labelledby="staff-roster-title" id="staff-roster">
+    <h2 id="staff-roster-title">{% include 'staff_dashboard/icon.html' with name='community' %} Staff accounts</h2>
+    {% if staff_items %}
+    <ul class="staff-roster-list" role="list" tabindex="0" aria-labelledby="staff-roster-title">
+      {% for staff in staff_items %}
+        <li>
+          <a href="{% url 'staff_dashboard:admin_account' staff.pk %}" class="staff-roster-row">
+            {% with name=staff.get_full_name %}
+              <span class="staff-roster-identity">
+                <strong>{{ name|default:staff.email }}</strong>
+                {% if name %}<small>{{ staff.email }}</small>{% endif %}
+              </span>
+            {% endwith %}
+            <span class="staff-roster-access">
+              <span class="staff-roster-role{% if staff.role == 'admin' %} staff-roster-role-admin{% endif %}">{{ staff.get_role_display }}</span>
+              {% if not staff.is_active %}<small>Disabled</small>{% endif %}
+            </span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>No staff accounts to show.</p>
+    {% endif %}
+    {% if staff_next_url %}<a class="staff-roster-next" href="{{ staff_next_url }}#staff-roster">More staff <span aria-hidden="true">→</span></a>{% endif %}
+  </aside>
+</div>
+{% endblock %}

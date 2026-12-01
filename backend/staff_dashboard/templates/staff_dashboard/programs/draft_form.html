@@ -1,0 +1,39 @@
+{% load static %}
+<form method="post"{% if form_url %} action="{{ form_url }}"{% endif %} class="program-draft-form"{% if kind == 'publication' %} novalidate{% endif %}>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form.hidden_fields %}{{ field.errors }}{{ field }}{% endfor %}
+  {% if kind == 'announcement' %}
+  <div>{{ form.title.as_field_group }}</div>
+  <div>{{ form.body.as_field_group }}</div>
+  <div>
+    <div class="announcement-draft-dates">
+      {% include 'staff_dashboard/programs/announcement_date_field.html' with field=form.visible_from only %}
+      {% include 'staff_dashboard/programs/announcement_date_field.html' with field=form.expires_at only %}
+    </div>
+    <p id="announcement-draft-timezone" class="helptext" data-announcement-timezone hidden></p>
+  </div>
+  {% else %}
+  <div class="publication-draft-identity">
+    <div>{{ form.title.as_field_group }}</div>
+    <div>{{ form.revision.as_field_group }}</div>
+  </div>
+  <div>{{ form.overview.as_field_group }}</div>
+  <details class="publication-draft-services"{% if services_formset.total_error_count %} open{% endif %}>
+    <summary>Support services (optional)</summary>
+    {% include 'staff_dashboard/programs/publication_services.html' %}
+  </details>
+  {% endif %}
+  <div class="program-draft-footer">
+    <p>Review your draft on the next screen before publishing.</p>
+    <div class="action-row">
+      {% if in_dialog %}
+      <button type="button" class="secondary" data-close-dialog>Cancel</button>
+      {% else %}
+      <a class="button secondary" href="{{ cancel_url }}">Cancel</a>
+      {% endif %}
+      <button class="button" type="submit">Save draft</button>
+    </div>
+  </div>
+</form>
+{% if kind == 'announcement' %}<script defer src="{% static 'staff_dashboard/announcement-dates.js' %}"></script>{% endif %}

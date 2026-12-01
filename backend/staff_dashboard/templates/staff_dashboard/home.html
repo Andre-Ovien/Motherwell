@@ -1,0 +1,51 @@
+{% extends 'staff_dashboard/base.html' %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+{% if selected_member %}
+{% include "staff_dashboard/member_workspace.html" %}
+{% else %}
+<nav class="care-nav overview-tabs" aria-label="Overview sections"><a href="#worklist">Worklist</a>{% if can_moderate %}<a href="#community">Community</a>{% endif %}{% if can_admin %}<a href="#program">Program</a>{% endif %}<a href="#workspace-guide" data-dashboard-guide>Workspace guide</a></nav>
+<section class="panel workspace-guide-fallback" id="workspace-guide" aria-labelledby="workspace-guide-title">
+  <h2 id="workspace-guide-title">Workspace guide</h2>
+  <p>Open a task to see its record, actions and history. Follow your team’s response and escalation procedures. Your role and assignments determine which records you can see.</p>
+</section>
+<div class="dashboard-columns">
+  <div class="dashboard-primary">
+    <section class="panel task-panel" id="worklist" aria-labelledby="worklist-title">
+      <div class="section-heading"><div><p class="eyebrow">NEXT STEPS</p><h2 id="worklist-title">Your worklist</h2></div>{% include 'staff_dashboard/icon.html' with name='activity' %}</div>
+      {% if can_care %}
+      <p class="muted">Outstanding work for your assigned members. Urgent items appear first.</p>
+      <div class="task-list">
+        {% for task in overview_tasks %}
+        <a class="task-card task-{{ task.tone }}" href="{{ task.url }}">
+          <span class="task-icon">{% include 'staff_dashboard/icon.html' with name=task.icon %}</span>
+          <span class="task-main"><span class="task-category">{{ task.label }}</span><strong>{{ task.member }}</strong><span class="task-meta">{{ task.created_at|date:'j M, H:i' }} UTC</span></span>
+          <span class="task-state">{% if task.urgent %}<span class="badge urgent-badge">Urgent</span>{% endif %}<span class="badge">{{ task.status }}</span></span>
+        </a>
+        {% empty %}<div class="empty-state">{% include 'staff_dashboard/icon.html' with name='check' %}<h3>Nothing waiting here.</h3><p>No outstanding wellness or concern reviews for your current assignments.</p></div>{% endfor %}
+      </div>
+      {% if overview_tasks %}<div class="panel-footnote">Showing up to ten items. Open a queue to review all assigned work.</div>{% endif %}
+      {% else %}<div class="empty-state">{% include 'staff_dashboard/icon.html' with name='program' %}<h3>Your workspace, your focus.</h3><p>Your program and community tasks appear below. Member care records require a current care assignment.</p></div>{% endif %}
+    </section>
+    {% if can_moderate %}
+    <section class="panel" id="community" aria-labelledby="community-title">
+      <div class="section-heading"><div><p class="eyebrow">COMMUNITY</p><h2 id="community-title">Keep the circle supported.</h2></div>{% include 'staff_dashboard/icon.html' with name='community' %}</div>
+      {% if not community_service_queue %}<p>{{ reports_open }} report{{ reports_open|pluralize }} awaiting resolution.</p>{% endif %}
+      <div class="workspace-task-links">
+        <a href="{% url 'staff_dashboard:moderation_reports' %}">{% include 'staff_dashboard/icon.html' with name='community' %}<span><strong>Moderate Community</strong><small>Review reports and manage discussions</small></span></a>
+        <a href="{% url 'staff_dashboard:moderation_sessions' %}">{% include 'staff_dashboard/icon.html' with name='calendar' %}<span><strong>Plan group sessions</strong><small>Schedule, registrations and host access</small></span></a>
+      </div>
+    </section>
+    {% endif %}
+    {% if can_admin %}
+    <section class="panel" id="program" aria-labelledby="program-title"><div class="section-heading"><div><p class="eyebrow">PROGRAM DESK</p><h2 id="program-title">Keep everyone in the loop.</h2></div>{% include 'staff_dashboard/icon.html' with name='program' %}</div><p>{% if program_current %}{{ program_current.title }} · Revision {{ program_current.revision }} is current.{% else %}No current program publication. Review and publish approved information when it is ready.{% endif %}</p><div class="workspace-task-links"><a href="{% url 'staff_dashboard:program_publications' %}">{% include 'staff_dashboard/icon.html' with name='program' %}<span><strong>Program information</strong><small>Draft, review and publish</small></span></a><a href="{% url 'staff_dashboard:program_announcements' %}">{% include 'staff_dashboard/icon.html' with name='update' %}<span><strong>Announcements</strong><small>{{ announcement_drafts }} draft{{ announcement_drafts|pluralize }} awaiting editorial work</small></span></a></div></section>
+    {% endif %}
+  </div>
+  <aside class="dashboard-context" aria-label="Workspace context">
+    {% if can_care %}<section class="panel panel-lilac"><span class="context-icon">{% include 'staff_dashboard/icon.html' with name='heart' %}</span><p class="eyebrow">MEMBER CARE</p><h2>A thoughtful next step.</h2><p>Move from a member’s check-in to the follow-up they need.</p><dl class="queue-summary"><div><dt>Wellness reviews</dt><dd>{{ checkins_pending }}</dd></div><div><dt>Open concerns</dt><dd>{{ concerns_open }}</dd></div></dl><a class="button" href="{% url 'staff_dashboard:care_concerns' %}">Open care queue</a></section>{% endif %}
+    {% if can_moderate %}<section class="panel panel-lime"><span class="context-icon">{% include 'staff_dashboard/icon.html' with name='calendar' %}</span><p class="eyebrow">GROUP SESSIONS</p><h2>Make space to connect.</h2><p>Manage upcoming sessions, host assignments and registrations.</p><a class="button" href="{% url 'staff_dashboard:moderation_sessions' %}">View sessions</a></section>{% endif %}
+    {% if can_admin %}<section class="panel {% if not can_moderate %}panel-lime{% endif %}"><p class="eyebrow">ADMINISTRATION</p><h2>The right access.</h2><p>Review staff accounts, care assignments and account closure requests.</p><div class="actions"><a href="{% url 'staff_dashboard:admin_accounts' %}">Manage accounts</a><a href="{% url 'staff_dashboard:admin_privacy_requests' %}">Closure requests</a></div></section>{% endif %}
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

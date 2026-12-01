@@ -1,0 +1,11 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}Community reports{% endblock %}
+{% block content %}
+<p class="muted">Private moderator review. Reports do not replace clinical crisis workflows.</p>
+<form method="get" class="panel dashboard-filters">
+  <div class="dashboard-filter-field"><label for="status">Status</label> <select name="status" id="status"><option value="">All</option><option value="open" {% if status_filter == "open" %}selected{% endif %}>Open</option><option value="in_review" {% if status_filter == "in_review" %}selected{% endif %}>In review</option><option value="resolved" {% if status_filter == "resolved" %}selected{% endif %}>Resolved</option></select></div>
+  <button class="dashboard-filter-apply" type="submit" aria-label="Apply report filters" title="Apply report filters">{% include 'staff_dashboard/icon.html' with name='filter' %}</button>
+</form>
+<div class="panel table-wrap"><table><thead><tr><th scope="col">Reported</th><th scope="col">Target</th><th scope="col">Status</th><th scope="col">Review</th></tr></thead><tbody>{% for row in page.items %}<tr><td>{{ row.created_at|date:"M j, Y H:i T" }}</td><td>{{ row.get_target_type_display }}</td><td><span class="badge">{{ row.get_status_display }}</span></td><td><a href="{% url 'staff_dashboard:moderation_report' row.pk %}">Open report</a></td></tr>{% empty %}<tr><td colspan="4">No reports match this view.</td></tr>{% endfor %}</tbody></table></div>
+{% include "staff_dashboard/moderation/pagination.html" %}
+{% endblock %}

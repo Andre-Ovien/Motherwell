@@ -1,0 +1,14 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}{% if record %}Edit{% else %}Create{% endif %} {{ label|lower }} draft{% endblock %}
+{% block content %}
+{% if kind == 'announcement' %}
+<section class="panel announcement-draft-panel" aria-labelledby="workspace-title">
+  {% include 'staff_dashboard/programs/draft_form.html' %}
+</section>
+{% else %}
+<p><a href="{{ cancel_url }}">Back to {% if record %}content review{% else %}content list{% endif %}</a></p><p class="muted">Saving a draft does not publish it or notify members. Review and publish it from the next screen.</p>
+<section class="panel"><form method="post" class="stack">{% csrf_token %}{{ form.as_p }}
+{% if services_formset %}<section><h2>Available support services</h2>{% include 'staff_dashboard/programs/publication_services.html' %}</section>{% endif %}
+<div class="action-row"><button class="button" type="submit">Save draft</button><a class="button secondary" href="{{ cancel_url }}">Cancel</a></div></form></section>
+{% endif %}
+{% endblock %}

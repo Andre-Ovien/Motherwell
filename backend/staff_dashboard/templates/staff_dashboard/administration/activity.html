@@ -1,0 +1,33 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}Audit activity{% endblock %}
+{% block content %}
+<section class="panel">
+  <form method="get" class="dashboard-filters">
+    <div class="dashboard-filter-field audit-action-filter">
+      <label for="action">Exact action</label>
+      <select id="action" name="action">
+        <option value="">All actions</option>
+        {% for key, label in action_options %}
+        <option value="{{ key }}"{% if selected_action == key %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="dashboard-filter-apply" type="submit" aria-label="Apply activity filters" title="Apply activity filters">{% include 'staff_dashboard/icon.html' with name='filter' %}</button>
+  </form>
+</section>
+<section class="panel">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Time</th><th>Action</th><th>Actor ID</th><th>Target</th><th>Metadata</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+        <tr><td>{{ item.created_at }}</td><td>{{ item.action }}</td><td>{{ item.actor_id|default:'System' }}</td><td>{{ item.target_type }}<br>{{ item.target_id }}</td><td>{{ item.metadata }}</td></tr>
+        {% empty %}
+        <tr><td colspan="5">No matching events.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if next_url %}<a href="{{ next_url }}">Next page</a>{% endif %}
+</section>
+{% endblock %}

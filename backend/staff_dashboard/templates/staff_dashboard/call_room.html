@@ -1,0 +1,125 @@
+{% load static %}
+{% if private_call_header %}
+  <div class="conversation-call-tools" role="group" aria-label="Call actions">
+    <div data-outreach-tools hidden>
+      <button class="conversation-call-tool" type="button" data-mode="audio" aria-label="Audio call" title="Audio call">{% include 'staff_dashboard/icon.html' with name='phone' %}</button>
+      <button class="conversation-call-tool" type="button" data-mode="video" aria-label="Video call" title="Video call">{% include 'staff_dashboard/icon.html' with name='video' %}</button>
+    </div>
+    <details class="conversation-call-schedule" data-private-tools hidden>
+      <summary class="conversation-call-tool" aria-label="Schedule a call" title="Schedule a call">{% include 'staff_dashboard/icon.html' with name='calendar' %}</summary>
+      <form data-schedule>
+        <label>Call type <select name="mode"><option value="audio">Audio</option><option value="video">Video</option></select></label>
+        <label>Start time <input required type="datetime-local" name="start"></label>
+        <button type="submit">Schedule</button>
+      </form>
+    </details>
+    <a class="conversation-call-tool" href="{% url 'staff_dashboard:private_call_recordings' member.id %}" aria-label="Call recordings" title="Call recordings">{% include 'staff_dashboard/icon.html' with name='recordings' %}</a>
+  </div>
+{% else %}
+<div {% if video_host %}class="group-video-room" data-call-room data-group="{{ video_host.url }}" data-binding="{{ video_host.binding }}" data-group-state="lobby" data-mirror-cameras="true"{% else %}class="conversation-call-sidebar"{% endif %}>
+  {% if video_host %}
+    {% csrf_token %}
+  {% endif %}
+  <section class="video-conference" data-meeting{% if video_host %} tabindex="-1" aria-label="Call room"{% else %} hidden aria-labelledby="care-call-title"{% endif %}>
+    {% if not video_host %}
+    <div class="private-call-summary">
+      <span class="audio-call-symbol" data-audio-call-symbol aria-hidden="true">{% include "staff_dashboard/icon.html" with name="phone" %}</span>
+    {% endif %}
+    <div class="video-conference-meta">
+      {% if not video_host %}<h2 id="care-call-title" data-private-call-title>Care call</h2>{% endif %}
+      <span class="video-recording" data-video-recording role="status" hidden>
+        <span aria-hidden="true">REC</span><span class="sr-only">Audio recording in progress</span>
+      </span>
+      {% if video_host %}
+        <p data-call-status role="status">{% if form.errors and form.action.value == 'complete' %}{{ form.non_field_errors|striptags|default:'The call couldn’t be ended. Try again.' }}{% endif %}</p>
+        <p data-group-count aria-live="polite"></p>
+      {% endif %}
+    </div>
+    {% if not video_host %}
+      <p data-private-call-status role="status"></p>
+    </div>
+    {% endif %}
+    <div class="video-conference-media" data-tracks>
+      {% if video_host %}
+        <div class="video-main">
+          <div class="group-video-stage" data-video-stage role="region" aria-label="Main video"></div>
+          <div class="group-video-lobby">
+            <h2>Group video</h2>
+            <button type="button" data-group-join aria-disabled="false">Join video session</button>
+          </div>
+        </div>
+        <div class="video-roster">
+          <div class="video-participants" id="group-video-participants" data-video-strip role="group" aria-label="Choose a participant" hidden></div>
+          <nav class="video-participant-pager" data-video-pagination aria-label="Participant pages" hidden>
+            <button type="button" data-video-page-prev aria-label="Previous participant page" aria-controls="group-video-participants" aria-disabled="true"><span aria-hidden="true">‹</span></button>
+            <span data-video-page-status aria-live="polite" aria-atomic="true"></span>
+            <button type="button" data-video-page-next aria-label="Next participant page" aria-controls="group-video-participants" aria-disabled="true"><span aria-hidden="true">›</span></button>
+          </nav>
+        </div>
+      {% else %}
+        <div class="video-main" data-video-stage role="region" aria-label="Main video"></div>
+        <div class="video-participants" data-video-strip role="group" aria-label="Choose a participant" hidden></div>
+      {% endif %}
+    </div>
+    <div data-group-audio hidden></div>
+    <div class="video-conference-controls" role="group" aria-label="Call controls">
+      {% if video_host %}
+      <button type="button" data-mic>Turn on microphone</button>
+      <button type="button" data-camera>Turn on camera</button>
+      <button type="button" data-play hidden>Enable sound</button>
+      <button type="button" data-group-mirror-toggle aria-pressed="true">Mirror cameras</button>
+      <button type="button" data-leave>Cancel join</button>
+      {% if end_call_action_key %}<button type="button" data-end-call aria-haspopup="dialog">End call</button>{% endif %}
+      {% else %}
+      <button type="button" data-mic data-control-muted aria-label="Turn on microphone" title="Turn on microphone">
+        <span data-call-icon-on>{% include "staff_dashboard/icon.html" with name="microphone" %}</span>
+        <span data-call-icon-off>{% include "staff_dashboard/icon.html" with name="microphone-off" %}</span>
+      </button>
+      <button type="button" data-camera data-control-muted aria-label="Turn on camera" title="Turn on camera">
+        <span data-call-icon-on>{% include "staff_dashboard/icon.html" with name="video" %}</span>
+        <span data-call-icon-off>{% include "staff_dashboard/icon.html" with name="video-off" %}</span>
+      </button>
+      <button type="button" data-play aria-label="Enable sound" title="Enable sound" hidden>
+        <span data-call-icon-on>{% include "staff_dashboard/icon.html" with name="speaker" %}</span>
+        <span data-call-icon-off>{% include "staff_dashboard/icon.html" with name="speaker-off" %}</span>
+      </button>
+      <button type="button" data-leave aria-label="Leave call" title="Leave call">
+        <span data-call-icon-on>{% include "staff_dashboard/icon.html" with name="hangup" %}</span>
+      </button>
+      {% endif %}
+    </div>
+  </section>
+  {% if video_host %}
+    <dialog class="waiting-room-dialog" data-waiting-dialog id="group-video-waiting-dialog" aria-labelledby="waiting-room-title">
+      <div class="waiting-room-heading">
+        <h2 id="waiting-room-title">Waiting room</h2>
+        <form method="dialog"><button type="submit" class="secondary" autofocus>Close</button></form>
+      </div>
+      <p class="waiting-room-status" role="status" data-waiting-status></p>
+      <div class="waiting-room-list" data-waiting aria-live="polite"></div>
+      <p class="waiting-room-empty">No one is waiting.</p>
+    </dialog>
+    {% if end_call_action_key %}
+      <dialog class="end-call-dialog" data-end-call-dialog{% if form.errors and form.action.value == 'complete' %} data-reopen{% endif %} aria-labelledby="end-call-title" aria-describedby="end-call-description">
+        <h2 id="end-call-title">End call for everyone?</h2>
+        <p id="end-call-description">This will end the live video session for all participants.</p>
+        {% if form.errors and form.action.value == 'complete' %}<p role="alert">The session couldn’t be ended. Try again.</p>{% endif %}
+        <div class="end-call-actions">
+          <form method="dialog">
+            <button type="submit" class="secondary" autofocus>Keep call open</button>
+          </form>
+          <form method="post" action="{% url 'staff_dashboard:moderation_session' session.pk %}" data-end-call-confirm>
+            {% csrf_token %}
+            <input type="hidden" name="action_key" value="{{ end_call_action_key }}">
+            <input type="hidden" name="expected_version" value="{{ session.version }}">
+            <button type="submit" class="danger" name="action" value="complete">End for everyone</button>
+          </form>
+        </div>
+      </dialog>
+    {% endif %}
+  {% endif %}
+</div>
+<link rel="stylesheet" href="{% static 'staff_dashboard/calls.css' %}">
+<script defer src="{% static 'staff_dashboard/vendor/livekit-client-2.24.1.umd.min.js' %}"></script>
+<script defer src="{% static 'staff_dashboard/calls.js' %}"></script>
+{% endif %}

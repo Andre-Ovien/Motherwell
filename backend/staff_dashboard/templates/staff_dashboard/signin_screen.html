@@ -1,0 +1,29 @@
+{% extends 'staff_dashboard/base.html' %}
+{% load static %}
+{% block content %}
+<div class="staff-signin">
+  <header class="signin-masthead">
+    <a href="{% url 'staff_dashboard:login' %}" aria-label="MotherWell staff sign-in">
+      <img src="{% static 'staff_dashboard/signin/emblem.webp' %}" alt="" width="29" height="29">
+      <span>MotherWell</span>
+    </a>
+  </header>
+  <section class="signin-card" aria-labelledby="signin-title">
+    <h1 id="signin-title">{% block form_heading %}{% endblock %}</h1>
+    <p class="signin-intro">{% block form_intro %}{% endblock %}</p>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+      <div class="signin-field">
+        {{ field.label_tag }}{{ field }}
+        {% if field.errors %}<div role="alert">{{ field.errors }}</div>{% endif %}
+      </div>
+      {% endfor %}
+      <button type="submit">{% block form_submit %}{% endblock %}</button>
+    </form>
+    {% block form_links %}{% endblock %}
+  </section>
+  <footer class="signin-footer">© {% now "Y" %} MotherWell</footer>
+</div>
+{% endblock %}

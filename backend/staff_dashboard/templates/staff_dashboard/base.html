@@ -1,0 +1,124 @@
+{% load static staff_layout %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  {% capture_title as workspace_title %}{% block title %}Staff workspace{% endblock %}{% endcapture_title %}
+  <title>{{ workspace_title }} · MotherWell</title>
+  <link rel="preload" href="{% static 'staff_dashboard/fonts/outfit/Outfit-Variable.ttf' %}" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="{% static 'staff_dashboard/dashboard.css' %}">
+  {% if request.staff_auth %}<script defer src="{% static 'staff_dashboard/dashboard-feedback.js' %}"></script>{% endif %}
+</head>
+<body>
+<div class="desktop-required-notice"><div class="device-required-card"><p class="eyebrow">MOTHERWELL STAFF WORKSPACE</p><h1>Desktop required</h1><p>Open the dashboard on your computer. If you are already on a computer, widen your browser window to continue.</p></div></div>
+<a class="skip-link" href="#content">Skip to content</a>
+<div class="{% if request.staff_auth %}app-shell{% else %}auth-shell{% endif %}">
+{% if request.staff_auth %}
+  <aside class="nav-rail" aria-label="Workspace shortcuts">
+    <a class="rail-brand" href="{% url 'staff_dashboard:home' %}" aria-label="MotherWell overview" title="MotherWell overview"><img src="{% static 'staff_dashboard/signin/emblem.webp' %}" alt="" width="36" height="36"></a>
+    <nav aria-label="Quick navigation">
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:home' label='Overview' icon='home' compact=True %}
+      {% if can_care %}
+      {% if request.resolver_match.url_name != 'home' %}{% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:enrollment_list' label='Enrollment' icon='members' compact=True %}{% endif %}
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:care_checkins' label='Wellness reviews' icon='heart' compact=True %}
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:care_concerns' label='Concerns' icon='concern' compact=True %}
+      <a href="{% if not selected_member %}{% url 'staff_dashboard:home' %}{% endif %}#care-messaging" aria-label="Care messages" title="Care messages">{% include 'staff_dashboard/icon.html' with name='message' %}</a>
+      {% endif %}
+      {% if can_moderate %}
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:moderation_reports' label='Community' icon='community' compact=True %}
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:moderation_sessions' label='Group sessions' icon='calendar' compact=True %}
+      {% endif %}
+      {% if can_admin %}
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:program_publications' label='Program' icon='program' compact=True %}
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:admin_accounts' label='Administration' icon='activity' compact=True %}
+      {% endif %}
+    </nav>
+    <div class="rail-account">
+      <a class="rail-notifications"{% if care_queue_binding %} data-care-queue="{% url 'staff_dashboard:care_requests_poll' %}" data-care-binding="{{ care_queue_binding }}"{% endif %} href="{% url 'staff_dashboard:notifications' %}" aria-label="Notifications" title="Notifications">{% include 'staff_dashboard/icon.html' with name='bell' %}<span data-care-count hidden></span></a>
+      <button class="rail-avatar" type="button" popovertarget="staff-account" aria-label="Staff account" title="Staff account">
+        {% if request.user.dashboard_portrait %}<img src="{% static request.user.dashboard_portrait %}" alt="">{% else %}{{ request.user.first_name|first|default:'M' }}{% endif %}
+      </button>
+      <div id="staff-account" class="staff-account-popover" popover>
+        <strong>{{ request.user.get_full_name|default:'Staff member' }}</strong>
+        <small>{{ request.user.get_role_display }}</small>
+        <form method="post" action="{% url 'staff_dashboard:logout' %}">
+          {% csrf_token %}
+          <button class="text-button" type="submit">Sign out</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+  <aside class="sidebar">
+    <a class="brand" href="{% url 'staff_dashboard:home' %}"><span>MotherWell<small>CARE TEAM WORKSPACE</small></span></a>
+    {% if enrollment_pending != None %}<div class="sidebar-metrics" aria-label="Assigned care queues">
+      <a href="{% url 'staff_dashboard:care_checkins' %}"><span class="sidebar-metric-label">{% include 'staff_dashboard/icon.html' with name='heart' %}<span>Wellness</span></span><strong>{{ checkins_pending }}</strong></a>
+      <a href="{% url 'staff_dashboard:care_concerns' %}"><span class="sidebar-metric-label">{% include 'staff_dashboard/icon.html' with name='concern' %}<span>Concerns</span></span><strong>{{ concerns_open }}</strong></a>
+      <a href="{% url 'staff_dashboard:care_conversations' %}"><span class="sidebar-metric-label">{% include 'staff_dashboard/icon.html' with name='message' %}<span>Message history</span></span><strong>{{ conversations_open }}</strong></a>
+    </div>{% endif %}
+    {% if selected_member %}
+    <section class="member-worklist" aria-label="Assigned member worklist"><h2>Worklist <span>{{ workspace_members|length }}</span></h2>
+      {% for member in workspace_members %}
+      <a class="member-worklist-card" href="{% url 'staff_dashboard:home' %}?member={{ member.pk }}" {% if member.pk == selected_member.pk %}aria-current="page"{% endif %}>
+        <span class="member-worklist-avatar" aria-hidden="true"><img src="{% url 'staff_dashboard:messages_member_photo' member.id %}" alt="" loading="lazy"></span>
+        <span class="member-worklist-main"><strong>{{ member.get_full_name|default:'Member' }}</strong><small>{% if member.member_profile %}{{ member.member_profile.get_pregnancy_status_display }}{% else %}Member{% endif %}</small></span>
+      </a>
+      {% endfor %}
+    </section>
+    <details class="worklist-navigation"><summary>Workspace tasks</summary>
+    {% endif %}
+    <nav aria-label="Staff workspace">
+      <span class="nav-label">YOUR WORKLIST</span>
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:home' label='Overview' detail='Your work in one place' icon='home' %}
+      {% if can_care %}
+      {% if request.resolver_match.url_name != 'home' %}{% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:enrollment_list' label='Enrollment' detail='Applications & consent' icon='members' %}{% endif %}
+      <span class="nav-label">MEMBER CARE</span>
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:care_checkins' label='Wellness reviews' detail='Check-ins & support requests' icon='heart' %}
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:care_concerns' label='Concerns & follow-up' detail='Assigned care actions' icon='concern' %}
+      <a class="worklist-card" href="{% if not selected_member %}{% url 'staff_dashboard:home' %}{% endif %}#care-messaging">{% include 'staff_dashboard/icon.html' with name='message' %}<span>Care messages<small>Current encrypted conversation</small></span></a>
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:care_conversations' label='Message history' detail='Earlier care conversations' icon='message' %}
+      {% endif %}
+      {% if can_moderate %}
+      <span class="nav-label">COMMUNITY</span>
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:moderation_reports' label='Reports' detail='Review & resolve' icon='flag' %}
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:moderation_posts' label='Discussions' detail='Posts & community controls' icon='community' %}
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:moderation_sessions' label='Group sessions' detail='Schedule & host controls' icon='calendar' %}
+      {% endif %}
+      {% if can_admin %}
+      <span class="nav-label">PROGRAM</span>
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:program_publications' label='Program information' detail='Drafts & publications' icon='program' %}
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:program_announcements' label='Announcements' detail='Updates for members' icon='update' %}
+      <span class="nav-label">ADMINISTRATION</span>
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:admin_accounts' label='Accounts & care access' icon='members' %}
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:admin_invite' label='Add staff' icon='members' %}
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:admin_privacy_requests' label='Account closure requests' icon='lock' %}
+      {% include 'staff_dashboard/nav_link.html' with route='staff_dashboard:admin_activity' label='Audit activity' icon='activity' %}
+      {% endif %}
+    </nav>
+    {% if selected_member %}</details>{% endif %}
+    <div class="sidebar-footer">{% include 'staff_dashboard/icon.html' with name='lock' %} Private staff workspace<small>Only your authorized work appears here.</small></div>
+  </aside>
+{% endif %}
+  <div class="main-wrap">
+    {% if request.staff_auth %}
+    <header class="topbar">
+      <div class="workspace-label">MotherWell <span aria-hidden="true">/</span> <h1 id="workspace-title">{{ workspace_title }}</h1></div>
+      {% block workspace_header_tools %}{% endblock %}
+    </header>
+    {% endif %}
+    <main id="content" tabindex="-1">
+      {% if dashboard_preview %}<p class="preview-notice">Design test workspace · All records and actions in this preview are synthetic.</p>{% endif %}
+      {% if messages %}
+      <div class="messages" role="status"{% if request.staff_auth %} data-dashboard-flashes{% endif %}>
+        {% for message in messages %}<p data-level="{{ message.level_tag }}">{{ message }}</p>{% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    {% if request.staff_auth %}<footer class="page-footer">MotherWell staff workspace <span>Private member information · Authorized staff only</span></footer>{% endif %}
+  </div>
+</div>
+{% if request.staff_auth %}{% include 'staff_dashboard/feedback.html' %}{% endif %}
+</body>
+</html>

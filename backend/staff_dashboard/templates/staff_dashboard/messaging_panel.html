@@ -1,0 +1,52 @@
+{% load static %}
+<section class="dashboard-message-panel" id="care-messaging" data-call-room data-outreach="{% url 'staff_dashboard:provider_outreach' member.id %}" data-mood-url="{% url 'staff_dashboard:messages_member_mood' member.id %}" data-history-url="{% url 'staff_dashboard:messages_care_history' member.id %}" data-bootstrap-url="{% url 'staff_dashboard:messages_bootstrap' member.id %}" data-device-proof-url="{% url 'staff_dashboard:messages_member_devices' member.id %}" data-device-access-url="{% url 'staff_dashboard:messages_device_access' member.id %}" data-render-binding="{{ staff_messaging_browser_binding }}" data-render-actor="{{ staff_messaging_actor_id }}" data-member-id="{{ member.id }}">
+  <input type="hidden" id="e2ee-csrf" value="{{ csrf_token }}">
+  <div class="conversation-main" id="care-active-conversation">
+    <header class="dashboard-message-heading">
+      <span class="conversation-avatar" aria-hidden="true"><img src="{% url 'staff_dashboard:messages_member_photo' member.id %}" alt=""></span>
+      <div class="conversation-identity">
+        <h2>{{ member.get_full_name|default:"Member" }}</h2>
+        <small id="chat-presence" hidden></small>
+        <small id="chat-mood" data-personal-mood-context{% if selected_daily_mood.state != 'available' %} hidden{% endif %}>{% if selected_daily_mood.state == 'available' %}Today’s mood: {{ selected_daily_mood.label }} · Self-reported{% endif %}</small>
+      </div>
+      {% include "staff_dashboard/call_room.html" with private_call_header=True %}
+    </header>
+    <div class="conversation-call-state">
+      <div data-upcoming aria-live="polite" hidden></div>
+      <p data-call-status role="status"></p>
+    </div>
+    <div class="dashboard-message-actions"><select id="e2ee-conversations" aria-label="Conversation" hidden></select><button type="button" id="e2ee-claim" hidden>Accept request</button></div>
+    <div id="e2ee-message-list" class="dashboard-message-list" tabindex="0" role="region" aria-label="Message thread">
+      <div class="dashboard-message-bubbles" id="chat-history-items" role="log" aria-label="Care conversation"></div>
+      <div id="e2ee-typing" role="status" aria-label="Member is typing" hidden><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
+    </div>
+    <p id="e2ee-status" role="status" aria-live="polite">Opening conversation…</p>
+    <form id="e2ee-composer" class="dashboard-message-composer">
+      <label class="visually-hidden" for="e2ee-draft">Private reply</label>
+      <textarea id="e2ee-draft" rows="2" maxlength="8000" placeholder="Write a reply…" disabled></textarea>
+      <div>
+        <button type="button" id="e2ee-stop-retrying" hidden>Stop retrying</button>
+        <button type="submit" id="e2ee-send" disabled aria-label="Send message" title="Send message">{% include 'staff_dashboard/icon.html' with name='send' %}</button>
+      </div>
+    </form>
+  </div>
+  <section class="conversation-main" id="care-history-thread" aria-labelledby="care-history-provider" hidden>
+    <header class="dashboard-message-heading">
+      <button type="button" id="care-history-back">Back to conversation</button>
+      <h2 id="care-history-provider" class="conversation-identity" tabindex="-1"></h2>
+    </header>
+    <div class="dashboard-message-list" id="care-history-messages" tabindex="0" role="region" aria-label="Past messages">
+      <button type="button" id="care-history-older" hidden>Earlier messages</button>
+      <p id="care-history-status" role="status"></p>
+      <div class="dashboard-message-bubbles" id="care-history-list"></div>
+    </div>
+  </section>
+  <aside class="dashboard-message-secondary" id="care-team-history" aria-labelledby="care-history-title" hidden>
+    <h2 id="care-history-title">Care team history</h2>
+    <ul class="care-history-providers" id="care-history-providers"></ul>
+    <button type="button" id="care-history-more-providers" hidden>Earlier providers</button>
+  </aside>
+  {% include "staff_dashboard/call_room.html" %}
+</section>
+<link rel="stylesheet" href="{% static 'staff_dashboard/messaging/dashboard.css' %}">
+<script type="module" src="{% static 'staff_dashboard/messaging/dashboard.js' %}"></script>

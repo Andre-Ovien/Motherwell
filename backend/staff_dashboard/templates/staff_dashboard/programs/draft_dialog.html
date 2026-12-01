@@ -1,0 +1,11 @@
+{% load static %}
+<dialog id="{{ kind }}-draft-dialog" class="program-draft-dialog" aria-labelledby="program-draft-title"{% if reopen_draft_dialog %} data-reopen{% endif %}>
+  <header class="dashboard-dialog-heading">
+    <h2 id="program-draft-title">Create {{ label|lower }} draft</h2>
+    <button type="button" class="dashboard-dialog-close" aria-label="Close form" data-close-dialog>
+      <span aria-hidden="true">×</span>
+    </button>
+  </header>
+  {% include 'staff_dashboard/programs/draft_form.html' with in_dialog=True %}
+</dialog>
+<script defer src="{% static 'staff_dashboard/dashboard-dialog.js' %}"></script>

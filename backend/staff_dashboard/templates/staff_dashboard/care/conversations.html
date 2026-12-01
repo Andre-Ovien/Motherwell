@@ -1,0 +1,12 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<p class="muted">Private member conversations currently assigned to your care team access.</p>
+<nav class="tabs" aria-label="Care queues"><a href="{% url 'staff_dashboard:care_checkins' %}">Wellness reviews</a><a href="{% url 'staff_dashboard:care_concerns' %}">Concerns</a><a aria-current="page" href="{% url 'staff_dashboard:care_conversations' %}">Messages</a></nav>
+<form method="get" class="panel dashboard-filters">
+  <div class="dashboard-filter-field"><label for="message-state">State</label><select id="message-state" name="status"><option value="">All states</option>{% for value,label in states %}<option value="{{ value }}"{% if filters.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="dashboard-filter-field"><label for="message-category">Category</label><select id="message-category" name="category"><option value="">All categories</option>{% for value,label in categories %}<option value="{{ value }}"{% if filters.category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <button class="dashboard-filter-apply" type="submit" aria-label="Apply message history filters" title="Apply message history filters">{% include 'staff_dashboard/icon.html' with name='filter' %}</button>
+</form>
+<section class="panel"><div class="table-wrap"><table class="table"><thead><tr><th scope="col">Member</th><th scope="col">Category</th><th scope="col">Last message</th><th scope="col">State</th><th scope="col">Follow-up</th><th scope="col">Action</th></tr></thead><tbody>{% for item in items %}<tr><td>{{ item.member.get_full_name|default:'Member' }}</td><td>{{ item.get_category_display }}</td><td>{{ item.last_message_at|date:'M j, Y H:i' }} UTC</td><td>{{ item.get_status_display }}</td><td>{% if item.callback_requested %}<span class="badge">Callback requested</span>{% endif %}{% if item.flagged %}<span class="badge">Flagged</span>{% endif %}</td><td><a href="{% url 'staff_dashboard:care_conversation' item.pk %}">Open conversation</a></td></tr>{% empty %}<tr><td colspan="6">No assigned conversations match these filters.</td></tr>{% endfor %}</tbody></table></div>{% if next_cursor %}<a class="button button-secondary" href="?cursor={{ next_cursor|urlencode }}&amp;status={{ filters.status|urlencode }}&amp;category={{ filters.category|urlencode }}">Next page</a>{% endif %}</section>
+{% endblock %}

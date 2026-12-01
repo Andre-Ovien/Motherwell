@@ -1,0 +1,9 @@
+<p class="muted">Add up to 20 services. Each service needs a distinct key, name, and description. Links must use HTTPS. Clear all four fields to remove a service.</p>
+{{ services_formset.management_form }}
+{{ services_formset.non_form_errors }}
+{% for service in services_formset %}
+<details class="service-editor"{% if service.initial.key or forloop.first or service.errors %} open{% endif %}>
+  <summary>Service {{ forloop.counter }}{% if service.initial.title %}: {{ service.initial.title }}{% endif %}</summary>
+  {{ service.as_p }}
+</details>
+{% endfor %}

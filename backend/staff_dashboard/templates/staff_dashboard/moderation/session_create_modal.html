@@ -1,0 +1,19 @@
+{% load static %}
+<p><a class="button" href="{% url 'staff_dashboard:moderation_session_create' %}" data-open-dialog="create-session-dialog" aria-haspopup="dialog">Create session</a></p>
+<dialog id="create-session-dialog" class="create-session-dialog" aria-labelledby="create-session-title"{% if reopen_session_dialog %} data-reopen{% endif %}>
+  <div class="dashboard-dialog-heading">
+    <h2 id="create-session-title">Create group session</h2>
+    <button type="button" class="dashboard-dialog-close" aria-label="Close form" data-close-dialog>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <form method="post" action="{% url 'staff_dashboard:moderation_sessions' %}{% if status_filter %}?status={{ status_filter|urlencode }}{% endif %}">
+    {% csrf_token %}
+    {% include 'staff_dashboard/moderation/session_create_fields.html' with form=create_session_form only %}
+    <div class="session-dialog-actions">
+      <button type="button" class="secondary" data-close-dialog>Cancel</button>
+      <button type="submit">Save session draft</button>
+    </div>
+  </form>
+</dialog>
+<script defer src="{% static 'staff_dashboard/dashboard-dialog.js' %}"></script>

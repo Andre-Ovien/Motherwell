@@ -1,0 +1,117 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}Manage account{% endblock %}
+{% block content %}
+<header class="page-header account-identity">
+  <div>
+    <h2>{{ target.get_full_name|default:'Unnamed account' }}</h2>
+    <p class="muted">{{ target.email }} · Account ID {{ target.pk }}</p>
+  </div>
+  <a class="button secondary" href="{% url 'staff_dashboard:admin_accounts' %}">All accounts</a>
+</header>
+<div class="workspace-grid account-card-grid">
+  <section class="panel">
+    <h2>Account access</h2>
+    <p>Email ownership confirmed: {{ target.email_verified_at|yesno:'Yes,No' }}.</p>
+    <p>Saving an access change revokes existing sessions. Account suspension applies across private services; community-only restrictions belong in moderation.</p>
+    <form method="post" class="account-edit-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {{ form.action_key.errors }}{{ form.action_key }}
+      {{ form.expected_version.errors }}{{ form.expected_version }}
+      <div class="form-grid">
+        <div>{{ form.first_name.as_field_group }}</div>
+        <div>{{ form.last_name.as_field_group }}</div>
+      </div>
+      <div>{{ form.role.as_field_group }}</div>
+      <div>
+        {{ form.is_active.errors }}
+        <div class="account-checkbox">{{ form.is_active }}{{ form.is_active.label_tag }}</div>
+      </div>
+      <button class="button" type="submit">Save account</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Care assignments</h2>
+    <p>Care access permits assigned staff to read protected member records.</p>
+    {% if items %}
+    <div class="table-wrap">
+      <table class="table account-assignments-table">
+        <thead><tr><th>Member</th><th>Staff</th><th>Active</th>{% if target.role == 'member' %}<th>Action</th>{% endif %}</tr></thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td>{{ item.member.email }}</td>
+            <td>{{ item.staff.email }}<br>{{ item.staff_id }}</td>
+            <td>{{ item.is_active|yesno:'Yes,No' }}</td>
+            {% if target.role == 'member' %}
+            <td>
+              <form method="post" action="{% url 'staff_dashboard:admin_assignment' target.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action_key" value="{{ action_key }}">
+                <input type="hidden" name="staff_id" value="{{ item.staff_id }}">
+                <input type="hidden" name="expected_updated_at" value="{{ item.updated_at|date:'c' }}">
+                <input type="hidden" name="expected_active" value="{{ item.is_active|yesno:'True,False' }}">
+                {% if not item.is_active %}<input type="hidden" name="is_active" value="True">{% endif %}
+                <button class="text-button" type="submit">{% if item.is_active %}Revoke{% else %}Activate{% endif %}</button>
+              </form>
+            </td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p>No assignments.</p>
+    {% endif %}
+    {% if next_url %}<a href="{{ next_url }}">Next assignments</a>{% endif %}
+    {% if target.role == 'member' %}
+    <div class="account-assign-staff">
+      <h3>Assign staff</h3>
+      <p>Copy a staff account ID from the account directory. This form expects no currently active assignment for that pair.</p>
+      <form method="post" action="{% url 'staff_dashboard:admin_assignment' target.pk %}" class="account-edit-form">
+        {% csrf_token %}
+        {{ assignment_form.non_field_errors }}
+        {% for field in assignment_form.hidden_fields %}{{ field.errors }}{{ field }}{% endfor %}
+        <div>{{ assignment_form.staff_id.as_field_group }}</div>
+        <div>
+          {{ assignment_form.is_active.errors }}
+          <div class="account-checkbox">{{ assignment_form.is_active }}{{ assignment_form.is_active.label_tag }}</div>
+        </div>
+        <button class="button" type="submit">Save care assignment</button>
+      </form>
+    </div>
+    {% endif %}
+  </section>
+
+  {% if target.role != 'member' %}
+  <section class="panel">
+    <h2>Staff authentication</h2>
+    <p>Confirmed MFA: {{ mfa_confirmed|yesno:'Yes,No' }}. Provisioning and recovery require the trusted terminal procedure.</p>
+    <form method="post" action="{% url 'staff_dashboard:admin_setup' target.pk %}">
+      {% csrf_token %}
+      {{ setup_form.as_p }}
+      <button class="button" type="submit">Queue password setup email</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Community moderation</h2>
+    <form method="post" action="{% url 'staff_dashboard:admin_moderator' target.pk %}">
+      {% csrf_token %}
+      {{ moderator_form.as_p }}
+      <button class="button" type="submit">Save moderation grant</button>
+    </form>
+  </section>
+  {% endif %}
+
+  {% if privacy_requests %}
+  <section class="panel">
+    <h2>Closure requests</h2>
+    {% for item in privacy_requests %}
+    <p><a href="{% url 'staff_dashboard:admin_privacy_request' item.pk %}">{{ item.created_at }} · {{ item.get_status_display }}</a></p>
+    {% endfor %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

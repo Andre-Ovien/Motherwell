@@ -1,0 +1,11 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}Review community report{% endblock %}
+{% block content %}
+<p><a href="{% url 'staff_dashboard:moderation_reports' %}">← Reports</a></p><p><span class="badge">{{ row.get_status_display }}</span> · Version {{ row.version }}</p>
+<section class="panel"><h2>Submitted report</h2><p>Reason: {{ report.statement.reason_code }}</p><div class="prose pre-wrap">{{ report.statement.statement }}</div><p class="muted">Reporter reference: {{ report.reporter_id }}</p></section>
+<section class="panel"><h2>Preserved source evidence</h2><dl>{% for key, value in report.snapshot.items %}<dt>{{ key }}</dt><dd class="pre-wrap">{{ value }}</dd>{% endfor %}</dl>
+{% if row.target_type == "post" %}<a href="{% url 'staff_dashboard:moderation_post' row.target_id %}">Review current post</a>{% elif row.target_type == "comment" %}<a href="{% url 'staff_dashboard:moderation_comment' row.target_id %}">Review current comment</a>{% elif row.target_type == "session" %}<a href="{% url 'staff_dashboard:moderation_session' row.target_id %}">Review session</a>{% endif %}
+{% if member_id %}<p><a href="{% url 'staff_dashboard:moderation_member' member_id %}">Review member community access</a></p>{% endif %}</section>
+<section class="panel"><h2>Review action</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save review</button></form></section>
+<a href="{% url 'staff_dashboard:moderation_history' 'communityreport' row.pk %}">Moderation history</a>
+{% endblock %}

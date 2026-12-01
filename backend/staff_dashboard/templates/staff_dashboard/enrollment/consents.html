@@ -1,0 +1,6 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}Consent evidence{% endblock %}
+{% block content %}
+<p><a href="{% url 'staff_dashboard:enrollment_detail' enrollment.pk %}">Back to enrollment</a></p><p class="muted">Exact document versions and signing metadata are retained. Signature text is not exposed in this list.</p>
+<section class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Document</th><th>Version</th><th>Accepted</th><th>Method</th><th>Document SHA-256</th></tr></thead><tbody>{% for receipt in items %}<tr><td>{{ receipt.document.title }}</td><td>{{ receipt.document.version }}</td><td>{{ receipt.accepted_at }}</td><td>{{ receipt.signature_method }}</td><td class="break-word"><code>{{ receipt.document_sha256 }}</code></td></tr>{% empty %}<tr><td colspan="5">No signing evidence is available.</td></tr>{% endfor %}</tbody></table></div>{% if next_cursor %}<p><a class="button" href="{{ next_url }}">Next page</a></p>{% endif %}</section>
+{% endblock %}

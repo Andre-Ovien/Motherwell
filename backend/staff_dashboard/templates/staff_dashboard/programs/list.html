@@ -1,0 +1,14 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}{% if kind == 'publication' %}Program publications{% else %}Announcements{% endif %}{% endblock %}
+{% block workspace_header_tools %}
+<a class="button" href="{{ create_url }}" data-open-dialog="{{ kind }}-draft-dialog" aria-haspopup="dialog">Create draft</a>
+{% endblock %}
+{% block content %}
+{% include 'staff_dashboard/programs/draft_dialog.html' %}
+<p class="muted">Create drafts, review content, and publish approved wording. Published content is retained.</p>
+<section class="panel"><form method="get" class="dashboard-filters">
+  <div class="dashboard-filter-field"><label for="status">Publication status</label><select id="status" name="status"><option value="">All statuses</option><option value="draft" {% if selected_status == 'draft' %}selected{% endif %}>Draft</option><option value="published" {% if selected_status == 'published' %}selected{% endif %}>Published</option><option value="withdrawn" {% if selected_status == 'withdrawn' %}selected{% endif %}>Withdrawn</option></select></div>
+  <button class="dashboard-filter-apply" type="submit" aria-label="Apply publication filters" title="Apply publication filters">{% include 'staff_dashboard/icon.html' with name='filter' %}</button>
+</form></section>
+<section class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Title</th><th>Status</th><th>{% if kind == 'publication' %}Revision{% else %}Visible from{% endif %}</th><th>Version</th><th><span class="sr-only">Review</span></th></tr></thead><tbody>{% for item in rows %}<tr><td>{{ item.record.title }}{% if item.record.is_current %}<span class="badge">Current</span>{% endif %}</td><td><span class="badge">{{ item.record.get_status_display }}</span></td><td>{% if kind == 'publication' %}{{ item.record.revision }}{% else %}{{ item.record.visible_from|date:"M j, Y H:i" }} UTC{% endif %}</td><td>{{ item.record.version }}</td><td><a href="{{ item.url }}">Review {{ label|lower }}</a></td></tr>{% empty %}<tr><td colspan="5">No content matches this view.</td></tr>{% endfor %}</tbody></table></div>{% if next_cursor %}<p><a class="button" href="{{ next_url }}">Next page</a></p>{% endif %}</section>
+{% endblock %}

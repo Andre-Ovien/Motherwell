@@ -1,0 +1,45 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}{{ session.title }}{% endblock %}
+{% block workspace_header_tools %}
+  {% if video_host %}
+    <button class="button secondary waiting-room-trigger" type="button" data-waiting-open aria-haspopup="dialog" aria-controls="group-video-waiting-dialog">
+      Waiting room <span data-waiting-count aria-live="polite">0</span>
+    </button>
+  {% endif %}
+{% endblock %}
+{% block content %}
+{% if video_host %}
+  <div class="group-session-header">
+    <a href="{% url 'staff_dashboard:moderation_sessions' %}">← Group sessions</a>
+    <p class="group-session-timing">{{ session.starts_at|date:"M j, Y H:i T" }} – {{ session.ends_at|date:"M j, Y H:i T" }} · Display zone {{ session.display_timezone }}</p>
+  </div>
+  {% include "staff_dashboard/call_room.html" %}
+  <details class="panel group-session-details">
+    <summary>Session details</summary>
+{% else %}
+  <p><a href="{% url 'staff_dashboard:moderation_sessions' %}">← Group sessions</a></p>
+  <section class="panel">
+{% endif %}
+    <p><span class="badge">{{ session.get_status_display }}</span> · Version {{ session.version }}</p>
+    {% if not video_host %}<p>{{ session.starts_at|date:"M j, Y H:i T" }} – {{ session.ends_at|date:"M j, Y H:i T" }} · Display zone {{ session.display_timezone }}</p>{% endif %}
+    <p>{{ session.registered_count }}/{{ session.max_members }} member places reserved</p>
+    <div class="pre-wrap">{{ description }}</div>
+    <nav class="action-row" aria-label="Session records">
+      <a href="{% url 'staff_dashboard:moderation_registrations' session.pk %}">Registrations</a>
+      <a href="{% url 'staff_dashboard:moderation_session_history' session.pk %}">History</a>
+      {% if session.status == 'draft' or session.status == 'scheduled' %}<a href="{% url 'staff_dashboard:moderation_session_edit' session.pk %}">Edit schedule</a>{% endif %}
+      {% if is_host %}<a href="{% url 'staff_dashboard:moderation_video' session.pk %}">Host diagnostics</a>{% endif %}
+    </nav>
+{% if video_host %}
+  </details>
+{% else %}
+  </section>
+  {% if session.status != 'live' and session.audio_replay_enabled %}<p>Audio is recorded for members to replay.</p>{% endif %}
+  {% if can_act or form.errors %}
+    <section class="panel">
+      <h2>Session action</h2>
+      <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save session action</button></form>
+    </section>
+  {% endif %}
+{% endif %}
+{% endblock %}

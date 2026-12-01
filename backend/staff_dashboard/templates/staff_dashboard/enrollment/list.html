@@ -1,0 +1,14 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}Enrollment management{% endblock %}
+{% block content %}
+<p class="muted">Review enrollments for members assigned to your care team.</p>
+<section class="panel">
+  <form method="get" class="dashboard-filters">
+  <div class="dashboard-filter-field"><label for="status">Enrollment status</label><select name="status" id="status"><option value="">All statuses</option>{% for value,label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <button class="dashboard-filter-apply" type="submit" aria-label="Apply enrollment filters" title="Apply enrollment filters">{% include 'staff_dashboard/icon.html' with name='filter' %}</button>
+</form>
+</section>
+<section class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Member</th><th>Status</th><th>Submitted</th><th>Version</th><th><span class="sr-only">Review</span></th></tr></thead><tbody>
+{% for enrollment in items %}<tr><td>{{ enrollment.member.get_full_name|default:enrollment.member.email }}<br><span class="muted">{{ enrollment.member.email }}</span></td><td><span class="badge">{{ enrollment.get_status_display }}</span></td><td>{{ enrollment.submitted_at|date:"M j, Y H:i"|default:"Not submitted" }}</td><td>{{ enrollment.version }}</td><td><a href="{% url 'staff_dashboard:enrollment_detail' enrollment.pk %}">Review enrollment</a></td></tr>{% empty %}<tr><td colspan="5">No assigned enrollments match this view.</td></tr>{% endfor %}
+</tbody></table></div>{% if next_cursor %}<p><a class="button" href="{{ next_url }}">Next page</a></p>{% endif %}</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% load static %}
+<div class="member-workspace">
+<nav class="member-tabs" aria-label="Selected member records">
+  <a href="#care-messaging" aria-controls="care-messaging" aria-current="location">Messages</a>
+  <a href="#care-activity" aria-controls="care-activity">Summary</a>
+</nav>
+<div class="member-messages">
+  {% include "staff_dashboard/messaging_panel.html" with member=selected_member %}
+</div>
+<div class="member-summary" id="care-activity" hidden>
+<header class="member-header">
+  <span class="member-avatar" aria-hidden="true"><img src="{% url 'staff_dashboard:messages_member_photo' selected_member.id %}" alt=""></span>
+  <div class="member-identity">
+    <h2>{{ selected_member.get_full_name|default:'Member' }}</h2>
+    <div class="member-metadata">
+      {% if selected_profile %}<span>{{ selected_profile.get_pregnancy_status_display }}{% if selected_profile.postpartum_elapsed %} · {{ selected_profile.postpartum_elapsed }} since birth{% endif %}</span>{% endif %}
+      <span>{{ selected_member.email }}</span>
+      {% if selected_profile.phone_number %}<span>{{ selected_profile.phone_number }}</span>{% endif %}
+    </div>
+  </div>
+</header>
+<div class="member-workspace-grid">
+  <div class="member-primary">
+    <section class="activity-stream" aria-labelledby="recent-care-title"><div class="section-heading"><h2 id="recent-care-title">Recent care records</h2>{% include 'staff_dashboard/icon.html' with name='activity' %}</div>
+      {% for item in selected_checkins %}<article class="activity-entry"><div class="activity-marker">{% include 'staff_dashboard/icon.html' with name='heart' %}<time>{{ item.created_at|date:'j M' }}</time></div><a class="activity-card" href="{% url 'staff_dashboard:care_checkin' item.pk %}"><div><h3>Wellness check-in</h3><p>{% if item.support_requested %}Member requested support.{% else %}Review the member’s saved responses.{% endif %}</p></div><div class="activity-state"><span class="badge">{{ item.get_review_status_display }}</span>{% if item.is_urgent %}<span class="badge urgent-badge">Urgent</span>{% endif %}</div></a></article>{% endfor %}
+      {% for item in selected_concerns %}<article class="activity-entry"><div class="activity-marker marker-lilac">{% include 'staff_dashboard/icon.html' with name='concern' %}<time>{{ item.created_at|date:'j M' }}</time></div><a class="activity-card" href="{% url 'staff_dashboard:care_concern' item.pk %}"><div><h3>Care follow-up</h3><p>{{ item.get_origin_display }} · {{ item.get_priority_display }}</p></div><div class="activity-state"><span class="badge">{{ item.get_status_display }}</span></div></a></article>{% endfor %}
+      {% if not selected_checkins and not selected_concerns %}<div class="panel empty-state"><h3>No care records yet.</h3><p>This member has no check-ins or concerns to display.</p></div>{% endif %}
+    </section>
+  </div>
+  <aside class="member-context" aria-label="Selected member actions">
+    <section class="panel panel-lilac case-panel"><p class="eyebrow">CARE OVERVIEW</p><h2>{{ selected_member.first_name|default:'Member' }}’s next steps</h2><div class="case-status"><span class="badge">Current care records</span></div><dl class="queue-summary"><div><dt>Wellness reviews</dt><dd>{{ selected_checkins_pending }}</dd></div><div><dt>Open concerns</dt><dd>{{ selected_concerns_open }}</dd></div></dl><p>Review the saved records before recording a follow-up.</p>{% if selected_concerns %}<a class="button" href="{% url 'staff_dashboard:care_concern' selected_concerns.0.pk %}">Open concern</a>{% elif selected_checkins %}<a class="button" href="{% url 'staff_dashboard:care_checkin' selected_checkins.0.pk %}">Open check-in</a>{% endif %}</section>
+  </aside>
+</div>
+</div>
+</div>
+<script defer src="{% static 'staff_dashboard/member-workspace.js' %}"></script>

@@ -1,0 +1,51 @@
+[project]
+name = "motherwell-backend"
+version = "0.1.0"
+description = "MotherWell member and care team API"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "boto3>=1.34,<2",
+  "livekit==1.2.1",
+  "django>=5.2.19,<5.3",
+  "djangorestframework>=3.16.1,<4",
+  "django-environ>=0.12,<1",
+  "psycopg[binary,pool]>=3.2,<4",
+  "celery>=5.5,<6",
+  "redis>=6,<8",
+  "argon2-cffi>=25.1,<26",
+  "cryptography>=50,<51",
+  "pyotp>=2.9,<3",
+  "pyjwt>=2.15.1,<3",
+  "gunicorn>=23,<26",
+  "whitenoise>=6.9,<7",
+  "drf-spectacular>=0.28,<1",
+  "livekit-api>=1.2.2",
+  "httpx[http2]>=0.28.1",
+  "google-auth>=2.40,<3",
+  "pillow>=12,<14",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.4,<10", "pytest-django>=4.11,<5", "ruff>=0.12,<1", "pip-audit>=2.9,<3"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+pythonpath = ["."]
+testpaths = ["tests", "accounts/tests", "enrollment/tests", "messaging/tests", "wellness/tests", "crisis/tests", "support_resources/tests", "community/tests", "community_sessions/tests", "video/tests", "programs/tests", "notifications/tests", "staff_dashboard/tests"]
+addopts = "--strict-markers -ra"
+markers = ["concurrency: exercises actual PostgreSQL transaction and row-lock behavior"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ"]
+ignore = ["E501", "DJ008"]
+
+[tool.ruff.lint.per-file-ignores]
+"*/migrations/*" = ["E", "I"]
+"config/settings/*" = ["F403", "F405"]

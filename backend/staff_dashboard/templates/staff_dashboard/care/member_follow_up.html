@@ -1,0 +1,7 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}Request member follow-up{% endblock %}
+{% block content %}
+<p><a href="{% url 'staff_dashboard:care_conversations' %}">Back to messages</a></p>
+<h2>Request follow-up from {{ member_label }}</h2>
+<section class="panel">{% if legacy_message_writes_enabled %}<p>This starts a private care-team conversation. Write only the message intended for the member. Internal review and concern notes remain in their own records.</p><p class="muted">The inbox is durable. A generic push is queued according to the member's preferences; sending does not confirm delivery or a response.</p><form method="post" class="stack">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">Send follow-up request</button></form>{% else %}<h2>Encrypted Messages required</h2><p>New care messages use the end-to-end encrypted care endpoint. This legacy form cannot send new message text.</p>{% endif %}</section>
+{% endblock %}

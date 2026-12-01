@@ -1,0 +1,14 @@
+<div data-announcement-date>
+  <label for="{{ field.id_for_label }}" data-announcement-date-label>{{ field.label }}:</label>
+  {{ field.errors }}
+  <div data-announcement-date-fallback>
+    {{ field }}
+    <div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>
+  </div>
+  <div class="announcement-date-picker" data-announcement-date-picker hidden>
+    <input type="datetime-local" id="{{ field.auto_id }}_local" step="1" data-announcement-date-local>
+    <button type="button" class="secondary announcement-calendar-button" data-announcement-calendar aria-label="{{ field.label }} calendar">
+      {% include 'staff_dashboard/icon.html' with name='calendar' %}
+    </button>
+  </div>
+</div>

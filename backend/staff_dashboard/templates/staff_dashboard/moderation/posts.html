@@ -1,0 +1,9 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}Community content{% endblock %}
+{% block content %}
+<p class="muted">Original posts and replies remain available for authorized moderation after removal.</p>
+<form method="get" class="panel dashboard-filters">
+  <div class="dashboard-filter-field"><label for="status">Status</label> <select name="status" id="status"><option value="">All</option><option value="visible" {% if status_filter == "visible" %}selected{% endif %}>Visible</option><option value="removed" {% if status_filter == "removed" %}selected{% endif %}>Removed</option></select></div>
+  <button class="dashboard-filter-apply" type="submit" aria-label="Apply discussion filters" title="Apply discussion filters">{% include 'staff_dashboard/icon.html' with name='filter' %}</button>
+</form>
+<div class="panel table-wrap"><table><thead><tr><th scope="col">Author alias</th><th scope="col">Created</th><th scope="col">Status</th><th scope="col">Review</th></tr></thead><tbody>{% for row in page.items %}<tr><td>{{ row.author_display_name }}</td><td>{{ row.created_at|date:"M j, Y H:i T" }}</td><td>{{ row.get_status_display }}</td><td><a href="{% url 'staff_dashboard:moderation_post' row.pk %}">Open post and replies</a></td></tr>{% empty %}<tr><td colspan="4">No posts match this view.</td></tr>{% endfor %}</tbody></table></div>{% include "staff_dashboard/moderation/pagination.html" %}{% endblock %}

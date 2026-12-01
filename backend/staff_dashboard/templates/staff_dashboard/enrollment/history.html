@@ -1,0 +1,6 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}Enrollment transition history{% endblock %}
+{% block content %}
+<p><a href="{% url 'staff_dashboard:enrollment_detail' enrollment.pk %}">Back to enrollment</a></p><p class="muted">Retained changes are visible to the currently assigned team.</p>
+<section class="panel"><ol class="timeline">{% for event in items %}<li><h2>{{ event.from_status|capfirst }} → {{ event.to_status|capfirst }}</h2><p class="muted">Version {{ event.version }} · {{ event.created_at }} · Staff {{ event.actor_id }}</p><p>{{ event.reason|default:"No reason recorded."|linebreaksbr }}</p></li>{% empty %}<li>No enrollment transitions have been recorded.</li>{% endfor %}</ol>{% if next_cursor %}<p><a class="button" href="{{ next_url }}">Next page</a></p>{% endif %}</section>
+{% endblock %}

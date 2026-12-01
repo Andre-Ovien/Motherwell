@@ -1,0 +1,3 @@
+{% extends 'staff_dashboard/base.html' %}
+{% block title %}Action unavailable{% endblock %}
+{% block content %}<section class="panel error-panel"><p class="eyebrow">ACTION UNAVAILABLE</p><h1>We couldn’t complete that request.</h1><div class="error-message">{{ message }}</div><p class="muted">If a record changed, reload it before submitting a new action. For a connection failure, retry the original form.</p><a class="button" href="{% if request.staff_auth %}{% url 'staff_dashboard:home' %}{% else %}{% url 'staff_dashboard:login' %}{% endif %}">Return to workspace</a><p class="muted">Request reference: {{ request.request_id }}</p></section>{% endblock %}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Request account deletion | MotherWell</title>
+    <style nonce="{{ style_nonce }}">
+      :root { font: 1rem/1.55 system-ui, -apple-system, sans-serif; color: #302037; background: #fff9fb; }
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+      main { max-width: 36rem; margin: 0 auto; padding: clamp(2.5rem, 9vw, 5rem) 1.5rem 3rem; }
+      .brand { color: #53234d; font-size: 1.125rem; font-weight: 740; margin: 0 0 1.25rem; }
+      h1 { font-size: clamp(1.875rem, 6vw, 2.75rem); letter-spacing: -.035em; line-height: 1.12; margin: 0 0 1rem; }
+      p { margin: 0 0 1rem; }
+      form { margin-top: 1.75rem; padding: clamp(1.125rem, 5vw, 1.75rem); background: #fff; border: 1px solid #e5d3e3; border-radius: 1.5rem; }
+      .field { margin: 0 0 1rem; }
+      label { display: block; margin-bottom: .375rem; font-weight: 620; }
+      input:not([type=checkbox]) { border: 1px solid #a78aa3; border-radius: .75rem; color: inherit; font: inherit; min-height: 2.75rem; padding: .5rem .75rem; width: 100%; }
+      input[type=checkbox] { accent-color: #53234d; height: 1.2rem; width: 1.2rem; margin: .2rem 0 0; flex-shrink: 0; }
+      .confirmation { display: flex; gap: .625rem; align-items: start; font-weight: 450; margin-top: 1.25rem; }
+      button { border: 0; border-radius: 100vmax; padding: .75rem 1.25rem; min-height: 2.75rem; width: 100%; background: #53234d; color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+      :focus-visible { outline: 3px solid #852273; outline-offset: 3px; }
+      .errorlist { color: #9f153d; margin: .5rem 0 1rem; padding-left: 1.25rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="brand">MotherWell</p>
+      {% if received %}
+        <h1>Request received</h1>
+        <p role="status">The team has your request. You can keep using your account while they review what can be deleted and what records must be retained.</p>
+      {% else %}
+        <h1>Request account deletion</h1>
+        {% if message %}
+          <p role="alert">{{ message }}</p>
+        {% else %}
+          <p>Use your MotherWell account email and password to confirm this request. The request goes to the team for review.</p>
+          <form method="post" action="{% url 'member_account_deletion' %}">
+            {% csrf_token %}
+            {{ form.submission_id }}
+            {{ form.submission_id.errors }}
+            {{ form.non_field_errors }}
+            <div class="field">
+              {{ form.email.label_tag }}
+              {{ form.email }}
+              {{ form.email.errors }}
+            </div>
+            <div class="field">
+              {{ form.current_password.label_tag }}
+              {{ form.current_password }}
+              {{ form.current_password.errors }}
+            </div>
+            <label class="confirmation" for="{{ form.acknowledge_retention.id_for_label }}">
+              {{ form.acknowledge_retention }}
+              <span>{{ form.acknowledge_retention.label }}</span>
+            </label>
+            {{ form.acknowledge_retention.errors }}
+            <button type="submit">Submit deletion request</button>
+          </form>
+        {% endif %}
+      {% endif %}
+    </main>
+  </body>
+</html>

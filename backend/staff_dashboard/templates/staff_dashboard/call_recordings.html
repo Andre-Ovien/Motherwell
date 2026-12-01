@@ -1,0 +1,16 @@
+{% extends 'staff_dashboard/base.html' %}
+{% block title %}Call recordings{% endblock %}
+{% block workspace_header_tools %}
+  <a href="{% url 'staff_dashboard:home' %}?member={{ member_id }}#care-messaging">Back to conversation</a>
+{% endblock %}
+{% block content %}
+{% for entry in entries %}
+<article class="panel">
+  <h2>{{ entry.mode|capfirst }} call</h2>
+  <p><time datetime="{{ entry.date|date:'c' }}">{{ entry.date|date:"M j, Y · g:i A T" }}</time></p>
+  <audio controls preload="metadata" aria-label="Play {{ entry.mode }} call recording" src="{{ entry.url }}"></audio>
+</article>
+{% empty %}<p>No completed call recordings yet.</p>{% endfor %}
+{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+{% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+{% endblock %}

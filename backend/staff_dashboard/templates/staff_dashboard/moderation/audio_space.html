@@ -1,0 +1,112 @@
+{% extends "staff_dashboard/base.html" %}
+{% load static tz %}
+{% block title %}{{ session.title }}{% endblock %}
+{% block content %}
+<article class="host-space" aria-labelledby="space-title">
+  <a class="space-back" href="{% url 'staff_dashboard:moderation_sessions' %}">← Group sessions</a>
+  <header class="panel space-intro">
+    <div class="space-heading">
+      <div>
+        <p class="space-kicker">Audio Space <span class="space-state space-state-{{ session.status }}">{{ session.get_status_display }}</span></p>
+        <h1 id="space-title">{{ session.title }}</h1>
+      </div>
+      {% if actions.schedule or actions.start %}
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="expected_version" value="{{ session.version }}">
+        {% if actions.schedule %}
+          <input type="hidden" name="action_key" value="{{ actions.schedule }}">
+          <button name="action" value="schedule">Publish schedule</button>
+        {% elif actions.start and not window_ended %}
+          <input type="hidden" name="action_key" value="{{ actions.start }}">
+          <button name="action" value="start">Start Space</button>
+        {% endif %}
+      </form>
+      {% endif %}
+    </div>
+{% if session.audio_replay_enabled %}<p>Audio is recorded for members to replay.</p>{% endif %}
+    {% if description %}<p class="space-description">{{ description }}</p>{% endif %}
+    <div class="space-meta">
+      <span>{% include 'staff_dashboard/icon.html' with name='calendar' %}{% timezone session.display_timezone %}{{ session.starts_at|date:"D, M j" }} · {{ session.starts_at|time:"g:i A" }} – {% if session.starts_at|date:"Ymd" != session.ends_at|date:"Ymd" %}{{ session.ends_at|date:"D, M j" }} · {% endif %}{{ session.ends_at|time:"g:i A" }} ({{ session.display_timezone }}){% endtimezone %}</span>
+      <a href="{% url 'staff_dashboard:moderation_registrations' session.pk %}">{% include 'staff_dashboard/icon.html' with name='community' %}{{ session.registered_count }} of {{ session.max_members }} places reserved</a>
+    </div>
+    {% if session.status == 'scheduled' and is_host %}
+      <p class="space-hint">{% if window_ended %}The scheduled time has passed. Edit the schedule to choose a new time.{% else %}You can start this Space during its scheduled time.{% endif %}</p>
+    {% endif %}
+  </header>
+
+  {% if form.errors %}
+  <div class="panel space-form-errors" role="alert">
+    {% for field in form %}{{ field.errors }}{% endfor %}{{ form.non_field_errors }}
+    {% if form.non_field_errors %}<a href="{% url 'staff_dashboard:moderation_session' session.pk %}">Reload Space details</a>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if audio_host %}
+  <div class="space-audio" data-space-audio data-endpoint="{{ audio_host.url }}" data-binding="{{ audio_host.binding }}" data-session="{{ session.pk }}">
+    {% csrf_token %}
+    <section class="panel space-microphone" aria-labelledby="microphone-title">
+      <div><h2 id="microphone-title">Your audio</h2><p class="space-audio-status" data-space-status role="status">Checking audio access…</p></div>
+      <div class="space-audio-controls">
+        <button type="button" data-space-join disabled>Join audio</button>
+        <button type="button" data-space-mic aria-pressed="false" disabled>Enable microphone</button>
+        <button type="button" data-space-playback hidden>Enable playback</button>
+        <button type="button" class="secondary" data-space-leave disabled>Leave audio</button>
+      </div>
+      <p class="space-audio-error" data-space-error role="alert" hidden></p>
+      <div data-space-players aria-hidden="true"></div>
+    </section>
+    <div class="space-people" data-space-participants>
+      <section class="panel space-list">
+        <h2>People in the Space <span class="space-count" data-space-count></span></h2>
+        <ul data-space-roster aria-label="People in the Space"><li>Checking participants…</li></ul>
+      </section>
+      <section class="panel space-list space-requests">
+        <h2>Mic requests <span class="space-count" data-space-request-count></span></h2>
+        <ul data-space-requests aria-label="Microphone requests"><li>Checking requests…</li></ul>
+      </section>
+    </div>
+    <noscript><p>Enable JavaScript to host live audio and manage microphones.</p></noscript>
+  </div>
+  <script defer src="{% static 'staff_dashboard/vendor/livekit-client-2.24.1.umd.min.js' %}"></script>
+  <script defer src="{% static 'staff_dashboard/space-audio.js' %}"></script>
+  {% elif session.status == 'draft' or session.status == 'scheduled' %}
+    <div class="space-people">
+      <section class="panel space-list"><h2>People in the Space</h2><p>People appear here when they join the live Space.</p></section>
+      <section class="panel space-list space-requests"><h2>Mic requests</h2><p>Listeners can ask to speak once the Space is live.</p></section>
+    </div>
+  {% elif session.status == 'live' %}
+    <section class="panel"><h2>Live audio</h2><p>{% if window_ended %}The scheduled audio window has ended.{% elif not is_host %}The assigned hosts manage participants and microphones.{% else %}Audio opens at the scheduled start time.{% endif %}</p></section>
+  {% endif %}
+
+  <footer class="space-tools">
+    <nav aria-label="Space details">
+      {% if session.status == 'draft' or session.status == 'scheduled' %}<a href="{% url 'staff_dashboard:moderation_session_edit' session.pk %}">Edit schedule</a>{% endif %}
+      <a href="{% url 'staff_dashboard:moderation_session_history' session.pk %}">Space history</a>
+    </nav>
+    <div class="space-ending">
+      {% if actions.complete %}
+      <details name="space-lifecycle"><summary>End Space</summary>
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="action_key" value="{{ actions.complete }}">
+          <input type="hidden" name="expected_version" value="{{ session.version }}">
+          <p>End live audio for everyone in this Space?</p>
+          <button class="danger" name="action" value="complete">End for everyone</button>
+        </form>
+      </details>
+      {% endif %}
+      {% if actions.cancel %}
+      <details name="space-lifecycle"{% if form.errors and form.action.value == 'cancel' %} open{% endif %}><summary>Cancel Space</summary>
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="action_key" value="{{ actions.cancel }}">
+          <input type="hidden" name="expected_version" value="{{ session.version }}">
+          <label for="cancel-space-note">Private cancellation reason</label>
+          <textarea id="cancel-space-note" name="note" rows="2" maxlength="4000" required>{{ form.note.value|default_if_none:"" }}</textarea>
+          <p>Cancelling releases all reservations{% if session.status == 'live' %} and ends live audio{% endif %}.</p>
+          <button class="danger" name="action" value="cancel">Confirm cancellation</button>
+        </form>
+      </details>
+      {% endif %}
+    </div>
+  </footer>
+</article>
+{% endblock %}

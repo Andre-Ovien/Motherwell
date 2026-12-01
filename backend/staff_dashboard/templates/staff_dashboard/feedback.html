@@ -1,0 +1,14 @@
+<div class="dashboard-toast-stack" data-dashboard-toasts role="region" aria-label="Workspace messages"></div>
+<div class="sr-only" data-dashboard-toast-announcer role="status" aria-atomic="true"></div>
+<template data-dashboard-toast-template>
+  <div class="dashboard-toast">
+    <div class="dashboard-toast-copy">
+      <strong data-toast-title hidden></strong>
+      <p data-toast-message></p>
+    </div>
+    <button type="button" class="dashboard-toast-close" aria-label="Dismiss message" data-toast-close>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="dashboard-toast-track" aria-hidden="true"><span data-toast-progress></span></div>
+  </div>
+</template>

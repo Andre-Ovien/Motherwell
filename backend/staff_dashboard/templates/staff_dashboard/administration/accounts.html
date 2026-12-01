@@ -1,0 +1,11 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+<p class="muted">Clinical information requires a separate care assignment.</p>
+<section class="panel"><form method="get" class="dashboard-filters">
+  <div class="dashboard-filter-field"><label for="q">Name or email prefix</label><input id="q" name="q" maxlength="100" value="{{ query }}"></div>
+  <div class="dashboard-filter-field"><label for="role">Role</label><select id="role" name="role"><option value="">All roles</option>{% for value,label in roles %}<option value="{{ value }}" {% if selected_role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <button class="dashboard-filter-apply" type="submit" aria-label="Apply account filters" title="Apply account filters">{% include 'staff_dashboard/icon.html' with name='filter' %}</button>
+</form></section>
+<section class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Account</th><th>Role</th><th>Enabled</th><th>Manage</th></tr></thead><tbody>{% for item in items %}<tr><td>{{ item.get_full_name|default:'Unnamed account' }}<br>{{ item.email }}</td><td>{{ item.get_role_display }}</td><td>{{ item.is_active|yesno:'Yes,No' }}</td><td><a href="{% url 'staff_dashboard:admin_account' item.pk %}">Manage account</a></td></tr>{% empty %}<tr><td colspan="4">No accounts match.</td></tr>{% endfor %}</tbody></table></div>{% if next_url %}<a class="button" href="{{ next_url }}">Next page</a>{% endif %}</section>
+{% endblock %}

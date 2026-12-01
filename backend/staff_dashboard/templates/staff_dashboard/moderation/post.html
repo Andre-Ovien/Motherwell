@@ -1,0 +1,6 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}Review community post{% endblock %}
+{% block content %}<p><a href="{% url 'staff_dashboard:moderation_posts' %}">← Community content</a></p>
+<section class="panel"><h2>{{ post.author_display_name }}</h2><p><span class="badge">{{ row.get_status_display }}</span> · Version {{ row.version }}</p><div class="pre-wrap">{{ post.body }}</div><p><a href="{% url 'staff_dashboard:moderation_member' row.author_id %}">Review member community access</a> · <a href="{% url 'staff_dashboard:moderation_history' 'communitypost' row.pk %}">History</a></p></section>
+<section class="panel"><h2>Content action</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save content action</button></form></section>
+<h2>Replies</h2>{% for comment in page.items %}<article class="panel"><h3>{{ comment.author_display_name }}</h3><p>{{ comment.status }} · {{ comment.created_at }}</p><div class="pre-wrap">{{ comment.body }}</div><p><a href="{% url 'staff_dashboard:moderation_comment' comment.id %}">Review reply</a></p></article>{% empty %}<p>No replies.</p>{% endfor %}{% include "staff_dashboard/moderation/pagination.html" %}{% endblock %}

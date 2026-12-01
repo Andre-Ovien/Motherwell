@@ -1,0 +1,6 @@
+{% extends 'staff_dashboard/signin_screen.html' %}
+{% block title %}Verify your sign-in{% endblock %}
+{% block form_heading %}Verify your sign-in{% endblock %}
+{% block form_intro %}Enter the six-digit code from your authenticator app.{% endblock %}
+{% block form_submit %}Open workspace{% endblock %}
+{% block form_links %}<a class="signin-return" href="{% url 'staff_dashboard:login' %}">Return to sign-in</a>{% endblock %}

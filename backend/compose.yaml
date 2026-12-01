@@ -1,0 +1,30 @@
+# Local dependencies only. Production requires separately managed TLS services,
+# least-privilege database roles, secret management, backups and network policies.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: motherwell
+      POSTGRES_USER: motherwell
+      POSTGRES_PASSWORD: motherwell
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U motherwell -d motherwell"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  postgres_data:

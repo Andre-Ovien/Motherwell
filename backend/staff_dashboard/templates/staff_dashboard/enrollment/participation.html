@@ -1,0 +1,7 @@
+{% extends "staff_dashboard/base.html" %}
+{% block title %}Program participation evidence{% endblock %}
+{% block content %}
+<p><a href="{% url 'staff_dashboard:enrollment_detail' enrollment.pk %}">Back to enrollment</a></p>
+<p class="muted">Connection records show entry into the waiting room. Media admission requires a host decision and provider confirmation. Reservations alone do not appear here. Revocation confirms access was revoked, not the time the person stopped participating. Missing timestamps remain unconfirmed; these records do not certify attendance or clinical engagement.</p>
+<section class="panel"><ol class="timeline">{% for item in items %}<li><h2>{{ item.session_title }}</h2><dl><dt>Scheduled session</dt><dd>{{ item.starts_at }} · {{ item.display_timezone }}</dd><dt>Attempt created</dt><dd>{{ item.created_at }}</dd><dt>Provider connection</dt><dd>{{ item.connected_at|default:"Unconfirmed" }}</dd><dt>Provider-confirmed media admission</dt><dd>{{ item.admitted_at|default:"Unconfirmed" }}</dd><dt>Provider access revocation</dt><dd>{{ item.provider_access_revoked_at|default:"Unconfirmed" }}</dd><dt>Current access status</dt><dd>{{ item.status }}</dd></dl></li>{% empty %}<li>No video connection attempts are recorded.</li>{% endfor %}</ol>{% if next_cursor %}<p><a class="button" href="{{ next_url }}">Next page</a></p>{% endif %}</section>
+{% endblock %}
