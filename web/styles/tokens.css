@@ -1,0 +1,35 @@
+@font-face { font-family: "Outfit"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/outfit/Outfit-Variable.ttf") format("truetype"); }
+
+:root {
+  --white: #ffffff;
+  --plum: #52213c;
+  --ink: #35232d;
+  --muted: #796b73;
+  --blush: #f7edf1;
+  --pink: #efccda;
+  --line: #e8dfe4;
+  --canvas: #fdfafb;
+  --background: var(--white);
+  --foreground: var(--ink);
+  --card: var(--white);
+  --card-foreground: var(--ink);
+  --primary: var(--plum);
+  --primary-foreground: var(--white);
+  --secondary: var(--blush);
+  --secondary-foreground: var(--plum);
+  --muted-foreground: var(--muted);
+  --border: var(--line);
+  --ring: var(--plum);
+  --radius: 1rem;
+  --font-body: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --font-heading: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --font-sans: var(--font-body);
+}

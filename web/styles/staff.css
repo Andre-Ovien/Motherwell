@@ -1,0 +1,71 @@
+.staff-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100dvh; background: var(--canvas); }
+.staff-sidebar { display: flex; flex-direction: column; padding: 34px 24px 24px; border-right: 1px solid var(--line); background: white; }
+.brand--compact { font-size: 23px; gap: 9px; }
+.brand--compact img { width: 35px; height: 35px; }
+.staff-sidebar-label { margin: 42px 0 15px; color: #a08e98; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; }
+.staff-navigation { display: flex; flex-direction: column; gap: 7px; }
+.staff-navigation a { display: flex; align-items: center; gap: 13px; min-height: 48px; border-radius: 11px; padding: 13px 14px; color: var(--muted); font-size: 13px; }
+.staff-navigation a[aria-current="page"] { background: var(--blush); color: var(--plum); font-weight: 600; }
+.staff-navigation a:hover { background: #fcf7f9; color: var(--plum); }
+.staff-sidebar-footer { display: flex; align-items: flex-start; gap: 9px; color: var(--muted); margin-top: auto; padding-top: 65px; }
+.staff-sidebar-footer svg { color: #ab7791; flex-shrink: 0; margin-top: 3px; }
+.staff-sidebar-footer p { margin: 0; font-size: 11px; line-height: 1.6; }
+.staff-public-link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 11px; color: var(--plum); }
+.staff-workspace { min-width: 0; }
+.staff-topbar { height: 86px; padding-inline: 44px; display: flex; align-items: center; justify-content: space-between; gap: 25px; border-bottom: 1px solid var(--line); background: white; color: var(--muted); font-size: 12px; }
+.connection-status { display: inline-flex; align-items: center; gap: 7px; font-size: 10px; color: var(--muted); }
+.connection-status i { width: 6px; height: 6px; border-radius: 50%; background: #bcaab3; }
+.staff-main { padding: 46px 44px 65px; max-width: 1550px; margin-inline: auto; }
+.workspace-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 25px; margin-bottom: 40px; }
+.workspace-heading h1 { font-size: clamp(35px, 3.8vw, 55px); max-width: 760px; margin-bottom: 17px; }
+.workspace-heading > div > p:last-child { color: var(--muted); font-size: 13px; margin-bottom: 0; }
+.workspace-heading .eyebrow { margin-bottom: 18px; }
+.workspace-tag { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 100px; color: var(--muted); font-size: 10px; white-space: nowrap; margin-top: 1px; }
+.workspace-areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 30px; }
+.workspace-areas > a { position: relative; display: block; border: 1px solid var(--line); border-radius: 14px; padding: 23px 21px; background: white; }
+.workspace-areas > a:hover { border-color: #bb9cac; }
+.area-index { color: #a28b97; font-size: 10px; }
+.workspace-areas > a > svg { position: absolute; right: 21px; top: 20px; color: var(--plum); }
+.workspace-areas h2 { font-family: var(--font-body); font-size: 21px; font-weight: 550; margin-top: 30px; letter-spacing: -.03em; }
+.workspace-areas p { margin-bottom: 20px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.area-open { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--plum); font-size: 11px; }
+.workspace-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 335px; border: 1px solid var(--line); border-radius: 15px; padding: 38px; background: white; }
+.empty-mark { color: #ad859a; margin-bottom: 19px; }
+.workspace-empty .eyebrow { color: var(--muted); font-size: 9px; margin-bottom: 15px; }
+.workspace-empty h2 { font-size: 30px; margin-bottom: 14px; }
+.workspace-empty > p:not(.eyebrow) { max-width: 470px; font-size: 12px; color: var(--muted); margin-bottom: 25px; }
+.workspace-boundary { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 500px; padding-top: 19px; border-top: 1px solid var(--line); font-size: 10px; color: var(--muted); }
+.workspace-boundary svg { flex-shrink: 0; color: #a88799; }
+.module-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 22px; align-items: start; }
+.module-layout > .workspace-empty { min-height: 420px; }
+.module-guide { padding: 25px 22px; background: var(--blush); border-radius: 15px; }
+.module-guide .eyebrow { margin-bottom: 19px; font-size: 9px; }
+.module-guide h2 { font-family: var(--font-body); font-size: 19px; font-weight: 550; margin-bottom: 22px; letter-spacing: -.02em; }
+.module-guide ul { list-style: none; margin: 0; padding: 0; }
+.module-guide li { display: flex; align-items: flex-start; gap: 10px; padding-block: 14px; border-top: 1px solid #e4d1da; font-size: 12px; color: var(--plum); line-height: 1.5; }
+.module-guide li svg { flex-shrink: 0; margin-top: 2px; }
+@media (max-width: 1200px) { .workspace-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .module-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) {
+  .staff-shell { grid-template-columns: 1fr; }
+  .staff-sidebar { padding: 21px 24px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .staff-sidebar-label { margin: 23px 0 8px; }
+  .staff-navigation { flex-direction: row; overflow-x: auto; gap: 4px; margin-bottom: 13px; }
+  .staff-navigation a { flex-shrink: 0; font-size: 12px; }
+  .staff-sidebar-footer, .staff-public-link { display: none; }
+  .staff-topbar { height: 63px; padding-inline: 24px; }
+  .staff-main { padding: 34px 24px 50px; }
+  .workspace-heading { flex-direction: column; gap: 18px; }
+  .workspace-heading h1 { font-size: 41px; }
+}
+@media (max-width: 550px) {
+  .staff-sidebar { padding-inline: 19px; }
+  .staff-main { padding: 29px 19px 40px; }
+  .staff-topbar { padding-inline: 19px; font-size: 10px; }
+  .connection-status { font-size: 9px; }
+  .workspace-heading h1 { font-size: 35px; }
+  .workspace-areas { grid-template-columns: 1fr; }
+  .workspace-areas > a { padding: 23px; }
+  .workspace-empty { padding: 30px 22px; }
+  .workspace-empty h2 { font-size: 28px; }
+  .workspace-boundary { align-items: flex-start; text-align: left; line-height: 1.5; }
+}
