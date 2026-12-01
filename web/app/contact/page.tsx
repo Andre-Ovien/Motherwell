@@ -18,15 +18,9 @@ export default function SupportPage() {
       <div className="container policy-content">
         <section>
           <h2>Contact support</h2>
-          {email ? (
-            <>
-              <a className="button" href={`mailto:${email}`}>Email support</a>
-              <p className="support-address">{email}</p>
-              <p>Describe the issue and the screen where it occurred. Keep passwords and health information out of email.</p>
-            </>
-          ) : (
-            <p>The public support email is pending confirmation.</p>
-          )}
+          <a className="button" href={`mailto:${email}`}>Email support</a>
+          <p className="support-address">{email}</p>
+          <p>Describe the issue and the screen where it occurred. Keep passwords and health information out of email.</p>
         </section>
         <section>
           <h2>Care and urgent help</h2>

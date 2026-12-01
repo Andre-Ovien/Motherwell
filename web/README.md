@@ -29,7 +29,7 @@ app/                         App Router pages and layouts
   program/page.tsx           Program overview
   about/page.tsx             About Matercove
   contact/page.tsx           Support
-  privacy/page.tsx           Privacy Policy draft
+  privacy/page.tsx           Public Privacy Policy
   account-deletion/page.tsx  Account Deletion information and request link
   staff/layout.tsx           Responsive staff shell
   staff/page.tsx             Staff overview layout
@@ -61,7 +61,7 @@ Use `web` as the Vercel Root Directory. [`vercel.json`](vercel.json) selects the
 | Support | `/contact` | Support URL |
 | Account Deletion | `/account-deletion` | User Privacy Choices URL, optional |
 
-Set `MATERCOVE_LEGAL_NAME` to the approved operator name and `MATERCOVE_SUPPORT_EMAIL` to a monitored public inbox. Optionally set `MATERCOVE_PRIVACY_EMAIL` if privacy requests have a separate inbox. These are public contact details. Set `MATERCOVE_ACCOUNT_DELETION_URL` to the HTTPS Django `/account-deletion/request/` endpoint after enabling it there. The website links to that form so account credentials stay with the Django service.
+Set `MATERCOVE_LEGAL_NAME` to the approved operator name. The site uses `support@matercove.health` by default. Set `MATERCOVE_SUPPORT_EMAIL` to override that address or `MATERCOVE_PRIVACY_EMAIL` to direct privacy requests to a separate inbox. These are public contact details. Set `MATERCOVE_ACCOUNT_DELETION_URL` to the HTTPS Django `/account-deletion/request/` endpoint after enabling it there. The website links to that form so account credentials stay with the Django service.
 
 To preview a local Django form with the same Next.js runtime used on Vercel, start the Django preview first and set its loopback URL for the Next.js dev server:
 

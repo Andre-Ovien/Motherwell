@@ -6,7 +6,7 @@ function configuredEmail(value: string | undefined) {
 }
 
 export function supportEmail() {
-  return configuredEmail(process.env.MATERCOVE_SUPPORT_EMAIL);
+  return configuredEmail(process.env.MATERCOVE_SUPPORT_EMAIL) ?? "support@matercove.health";
 }
 
 export function privacyEmail() {

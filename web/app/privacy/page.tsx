@@ -16,7 +16,7 @@ export default function PrivacyPage() {
 
   return (
     <SiteLayout footer={<LandingFooter topHref="#main-content" />}>
-      <PageIntro eyebrow="Draft for review" title="Privacy Policy">
+      <PageIntro eyebrow="Matercove" title="Privacy Policy">
         <p>This policy describes how {organization ?? "Matercove"} handles information from the member app and public website.</p>
       </PageIntro>
       <article className="container policy-content">
@@ -40,16 +40,12 @@ export default function PrivacyPage() {
         </section>
         <section>
           <h2>Retention and your choices</h2>
-          <p>You can change notification permissions in your device settings. For privacy questions or to withdraw a consent, contact Matercove. To request deletion, use <Link href="/account-deletion">Account Deletion</Link>. Processing a request may involve verifying your account and checking which records must be retained.</p>
-          <p>Record-specific retention periods, any legal retention exceptions, and the deletion timeframe are pending review.</p>
+          <p>We retain information as needed to provide the service and meet applicable retention requirements. When you request deletion, we may verify your account and review which records must be retained.</p>
+          <p>You can change notification permissions in your device settings. For privacy questions or to withdraw consent, contact Matercove. To request deletion, visit <Link href="/account-deletion">Account Deletion</Link>.</p>
         </section>
         <section>
           <h2>Contact</h2>
-          {email ? (
-            <p>For privacy questions, email <a href={`mailto:${email}`}>{email}</a>.</p>
-          ) : (
-            <p>The privacy contact address is pending confirmation. See <Link href="/contact">Support</Link> for contact updates.</p>
-          )}
+          <p>For privacy questions, email <a href={`mailto:${email}`}>{email}</a>.</p>
         </section>
       </article>
     </SiteLayout>

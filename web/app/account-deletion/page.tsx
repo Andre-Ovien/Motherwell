@@ -16,7 +16,7 @@ export default function AccountDeletionPage() {
   return (
     <SiteLayout footer={<LandingFooter topHref="#main-content" />}>
       <PageIntro eyebrow="Your account" title="Account Deletion">
-        <p>Request review for deletion of your Matercove account and associated personal data.</p>
+        <p>Request deletion of your Matercove account and associated personal data.</p>
       </PageIntro>
       <div className="container policy-content">
         <section>
@@ -27,15 +27,15 @@ export default function AccountDeletionPage() {
               <a className="button" href={requestUrl}>Open request form</a>
             </>
           ) : (
-            <p>Online requests are currently unavailable. Visit <Link href="/contact">Support</Link> if you need help with your account.</p>
+            <p>Contact <Link href="/contact">Support</Link> for help submitting an account deletion request.</p>
           )}
         </section>
         <section>
           <h2>What happens after you submit</h2>
           <ol>
-            <li>The account service verifies your credentials and creates a request for review.</li>
-            <li>Your account stays active and its data stays in place during the review.</li>
-            <li>Account closure can end access to the app. Records that must be kept may remain after closure.</li>
+            <li>We verify your account before processing your request.</li>
+            <li>Your account remains active and your data stays in place while we review your request.</li>
+            <li>Closing your account ends access to the app. We may keep records that we are required to retain.</li>
           </ol>
           <p>See the <Link href="/privacy">Privacy Policy</Link> for information about account data and retention.</p>
         </section>
