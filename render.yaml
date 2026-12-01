@@ -1,0 +1,124 @@
+# Staging topology. Supply deployment credentials in Render.
+services:
+  - type: web
+    name: motherwell-api
+    runtime: python
+    rootDir: backend
+    plan: starter
+    autoDeployTrigger: "off"
+    buildCommand: >-
+      python -m pip install uv==0.11.28 &&
+      uv sync --frozen --no-dev &&
+      uv run --no-sync python manage.py collectstatic --noinput
+    preDeployCommand: >-
+      uv run --no-sync python manage.py check --deploy --fail-level WARNING &&
+      uv run --no-sync python manage.py migrate --check
+    startCommand: >-
+      uv run --no-sync gunicorn config.wsgi:application
+      -c gunicorn.conf.py --bind "0.0.0.0:${PORT}"
+    healthCheckPath: /health/ready/
+    envVars:
+      - fromGroup: motherwell-django
+      - key: GUNICORN_CMD_ARGS
+        value: ""
+      - key: WEB_WORKERS
+        value: "2"
+      - key: WEB_THREADS
+        value: "4"
+      - key: TRUST_HTTPS_PROXY
+        value: "true"
+  - type: worker
+    name: motherwell-worker
+    runtime: python
+    rootDir: backend
+    plan: starter
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install uv==0.11.28 && uv sync --frozen --no-dev
+    startCommand: >-
+      uv run --no-sync celery -A config worker --loglevel=WARNING
+      --concurrency=2 --prefetch-multiplier=1 --max-tasks-per-child=250
+    envVars:
+      - fromGroup: motherwell-django
+  - type: worker
+    name: motherwell-scheduler
+    runtime: python
+    rootDir: backend
+    plan: starter
+    numInstances: 1
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install uv==0.11.28 && uv sync --frozen --no-dev
+    startCommand: >-
+      uv run --no-sync celery -A config beat --loglevel=WARNING
+      --schedule=/tmp/motherwell-celerybeat
+    envVars:
+      - fromGroup: motherwell-django
+  - type: web
+    name: motherwell-community
+    runtime: node
+    rootDir: services/community
+    plan: starter
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --ignore-scripts --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_VERSION
+        value: 26.4.0
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: COMMUNITY_DB_POOL_MAX
+        value: "5"
+      - key: COMMUNITY_DATABASE_URL
+        sync: false
+      - key: COMMUNITY_REDIS_URL
+        sync: false
+      - key: COMMUNITY_PUBLIC_ORIGIN
+        sync: false
+      - key: COMMUNITY_AUTH_BRIDGE_URL
+        sync: false
+      - key: COMMUNITY_AUTH_BRIDGE_KEY
+        sync: false
+      - key: COMMUNITY_CONTENT_KEYS
+        sync: false
+      - key: COMMUNITY_ACTIVE_CONTENT_KEY
+        sync: false
+      - key: COMMUNITY_RECEIPT_KEY
+        sync: false
+  - type: web
+    name: motherwell-messages
+    runtime: node
+    rootDir: services/messaging
+    plan: starter
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --ignore-scripts --include=dev && npm run build
+    startCommand: npm run start:e2ee
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_VERSION
+        value: 26.4.0
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: MESSAGING_DB_POOL_MAX
+        value: "5"
+      - key: MESSAGING_DATABASE_URL
+        sync: false
+      - key: MESSAGING_REDIS_URL
+        sync: false
+      - key: MESSAGING_AUTH_BRIDGE_URL
+        sync: false
+      - key: MESSAGING_AUTH_BRIDGE_KEY
+        sync: false
+      - key: MESSAGING_IDEMPOTENCY_KEY
+        sync: false
+
+envVarGroups:
+  - name: motherwell-django
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.render
+      - key: DB_POOL_MAX_SIZE
+        value: "5"
+      - key: DB_SSL_ROOT_CERT
+        value: system
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
