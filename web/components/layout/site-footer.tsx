@@ -9,11 +9,11 @@ export function SiteFooter() {
         <div><Brand /><p>A little space for you.<br />Through pregnancy and beyond.</p></div>
         <nav aria-label="Footer navigation">
           <Link href="/program">The program</Link>
-          <Link href="/about">About MotherWell</Link>
+          <Link href="/about">About Matercove</Link>
           {appStoreLinks.map(({ label, href }) => <Link key={href} href={href}>{label}</Link>)}
         </nav>
       </div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} MotherWell</span></div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} Matercove</span></div>
     </footer>
   );
 }

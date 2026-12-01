@@ -26,12 +26,12 @@ const journey = [
 ];
 
 const questions = [
-  { question: "What is MotherWell?", answer: "MotherWell brings wellbeing check-ins, care-team messaging, community and program information into one app for pregnancy and postpartum life." },
+  { question: "What is Matercove?", answer: "Matercove brings wellbeing check-ins, care-team messaging, community and program information into one app for pregnancy and postpartum life." },
   { question: "What can I do in the app?", answer: "You can check in with how you feel, view your check-in history, connect with your care team, explore the community and keep up with your program’s sessions and updates. What’s available depends on your account and program." },
   { question: "Who will I be messaging?", answer: "Messages are private conversations with your care team. Conversations with other members belong in the Community, through posts, comments and live audio Spaces." },
-  { question: "What are Spaces?", answer: "Spaces are live audio conversations inside MotherWell. Join to listen, then request the microphone if you’d like to contribute. A host approves speaking requests, and you choose when to turn on your microphone." },
+  { question: "What are Spaces?", answer: "Spaces are live audio conversations inside Matercove. Join to listen, then request the microphone if you’d like to contribute. A host approves speaking requests, and you choose when to turn on your microphone." },
   { question: "Do I have to share a check-in every day?", answer: "No. Check-ins are optional. You can choose the mood that feels closest to yours when you’re ready, and return to your recent check-ins in the app." },
-  { question: "Is MotherWell an emergency service?", answer: "MotherWell is not an emergency service. If you are in immediate danger, contact your local emergency services. The app’s Emergency & Crisis Support area provides a separate route to available support resources." },
+  { question: "Is Matercove an emergency service?", answer: "Matercove is not an emergency service. If you are in immediate danger, contact your local emergency services. The app’s Emergency & Crisis Support area provides a separate route to available support resources." },
 ];
 
 function useMotionEnvironment() {
@@ -226,7 +226,7 @@ export function LandingContent() {
         <p className="mw-eyebrow"><span aria-hidden="true" /> A little space for you</p>
         <h1 id="mw-hero-title">Feel.<br />Connect.<br /><span>Belong.</span></h1>
         <p className="mw-hero-description">Through pregnancy, postpartum, and all the moments in between. Find wellbeing, care and community in your corner.</p>
-        <a className="mw-content-button" href="#support">Discover MotherWell</a>
+        <a className="mw-content-button" href="#support">Discover Matercove</a>
         <p className="mw-hero-note mw-hero-note--desktop">Your chapter. Your pace. Your people.</p>
       </div>
       <div className="mw-hero-showcase"
@@ -236,7 +236,7 @@ export function LandingContent() {
         onKeyDown={(event) => { if (event.key === "Escape") setHeroStopped(true); }}
         onBlurCapture={(event) => leaveFocus(event, setHeroFocused)}
       >
-      <div className="mw-hero-panels" data-active={activePanel} aria-label="Explore MotherWell">
+      <div className="mw-hero-panels" data-active={activePanel} aria-label="Explore Matercove">
         {heroPanels.map((panel, index) => <button
           type="button"
           className={`mw-hero-panel mw-hero-panel--${panel.className}${activePanel === index ? " is-active" : ""}`}
@@ -261,7 +261,7 @@ export function LandingContent() {
       <div className="mw-support-copy">
         <p className="mw-eyebrow">Made around your everyday</p>
         <h2 id="mw-support-title">A little support.<br />A lot of <em>you.</em></h2>
-        <p>Some days call for a quiet check-in. Others, a conversation. MotherWell makes room for the different ways you need to feel supported.</p>
+        <p>Some days call for a quiet check-in. Others, a conversation. Matercove makes room for the different ways you need to feel supported.</p>
         <a className="mw-content-button" href="#how-it-works">Find your rhythm</a>
       </div>
       <div className="mw-feature-stage">
@@ -278,7 +278,7 @@ export function LandingContent() {
     <section className="mw-journey" id="how-it-works" aria-labelledby="mw-journey-title">
       <div className="mw-content-width">
         <div className="mw-journey-heading"><div><p className="mw-eyebrow">There’s no one way to do this</p><h2 id="mw-journey-title">More room to be <em>you.</em></h2></div><p>Small moments of connection,<br className="mw-desktop-break" /> through every chapter of motherhood.</p></div>
-        <div className="mw-journey-carousel" role="region" aria-roledescription="carousel" aria-label="Every chapter with MotherWell"
+        <div className="mw-journey-carousel" role="region" aria-roledescription="carousel" aria-label="Every chapter with Matercove"
           onPointerEnter={(event) => { if (event.pointerType === "mouse") setJourneyHovered(true); }}
           onPointerLeave={(event) => { if (event.pointerType === "mouse") setJourneyHovered(false); }}
           onFocusCapture={() => setJourneyFocused(true)}
@@ -322,7 +322,7 @@ export function LandingContent() {
     </section>
 
     <section className="mw-faq mw-content-width" id="faq" aria-labelledby="mw-faq-title">
-      <div className="mw-faq-intro"><p className="mw-eyebrow">A few things to know</p><h2 id="mw-faq-title">Good questions.<br /><em>Clear answers.</em></h2><p>Getting to know MotherWell,<br />one question at a time.</p></div>
+      <div className="mw-faq-intro"><p className="mw-eyebrow">A few things to know</p><h2 id="mw-faq-title">Good questions.<br /><em>Clear answers.</em></h2><p>Getting to know Matercove,<br />one question at a time.</p></div>
       <div className="mw-faq-list">
         {questions.map(({ question, answer }, index) => {
           const open = openQuestion === index;

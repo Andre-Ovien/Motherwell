@@ -1,4 +1,6 @@
-# MotherWell website image assets
+# Matercove website image assets
+
+The generation prompts retain the original wording used to create the artwork.
 
 Created 20 November 2026 with the built-in image generation tool. These are fictional illustrative brand images, not photographs of real members, staff or testimonials. Every asset is distinct; no mobile artwork or reference people were reused.
 

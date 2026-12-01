@@ -7,7 +7,7 @@ import { deletionRequestUrl } from "@/lib/public-contact";
 
 export const metadata: Metadata = {
   title: "Account Deletion",
-  description: "How to request deletion of your MotherWell member account and associated data.",
+  description: "How to request deletion of your Matercove member account and associated data.",
 };
 
 export default function AccountDeletionPage() {
@@ -16,14 +16,14 @@ export default function AccountDeletionPage() {
   return (
     <SiteLayout footer={<LandingFooter topHref="#main-content" />}>
       <PageIntro eyebrow="Your account" title="Account Deletion">
-        <p>Request review for deletion of your MotherWell account and associated personal data.</p>
+        <p>Request review for deletion of your Matercove account and associated personal data.</p>
       </PageIntro>
       <div className="container policy-content">
         <section>
           <h2>Submit a request</h2>
           {requestUrl ? (
             <>
-              <p>Have the email address and password for your verified MotherWell account ready. The request form will ask you to confirm your choice.</p>
+              <p>Have the email address and password for your verified Matercove account ready. The request form will ask you to confirm your choice.</p>
               <a className="button" href={requestUrl}>Open request form</a>
             </>
           ) : (

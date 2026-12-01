@@ -7,17 +7,17 @@ import { privacyEmail } from "@/lib/public-contact";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How MotherWell handles information from the website and member app.",
+  description: "How Matercove handles information from the website and member app.",
 };
 
 export default function PrivacyPage() {
   const email = privacyEmail();
-  const organization = process.env.MOTHERWELL_LEGAL_NAME?.trim();
+  const organization = process.env.MATERCOVE_LEGAL_NAME?.trim();
 
   return (
     <SiteLayout footer={<LandingFooter topHref="#main-content" />}>
       <PageIntro eyebrow="Draft for review" title="Privacy Policy">
-        <p>This policy describes how {organization ?? "MotherWell"} handles information from the member app and public website.</p>
+        <p>This policy describes how {organization ?? "Matercove"} handles information from the member app and public website.</p>
       </PageIntro>
       <article className="container policy-content">
         <section>
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
         </section>
         <section>
           <h2>Retention and your choices</h2>
-          <p>You can change notification permissions in your device settings. For privacy questions or to withdraw a consent, contact MotherWell. To request deletion, use <Link href="/account-deletion">Account Deletion</Link>. Processing a request may involve verifying your account and checking which records must be retained.</p>
+          <p>You can change notification permissions in your device settings. For privacy questions or to withdraw a consent, contact Matercove. To request deletion, use <Link href="/account-deletion">Account Deletion</Link>. Processing a request may involve verifying your account and checking which records must be retained.</p>
           <p>Record-specific retention periods, any legal retention exceptions, and the deletion timeframe are pending review.</p>
         </section>
         <section>

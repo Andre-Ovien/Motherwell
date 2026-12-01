@@ -3,9 +3,9 @@ import "./globals.css";
 import "@/styles/landing-shell.css";
 
 export const metadata: Metadata = {
-  title: { default: "MotherWell — A little space for you", template: "%s | MotherWell" },
-  description: "A home for MotherWell's pregnancy and postpartum wellbeing program.",
-  icons: { icon: "/brand/motherwell-emblem.png" },
+  title: { default: "Matercove — A little space for you", template: "%s | Matercove" },
+  description: "A home for Matercove's pregnancy and postpartum wellbeing program.",
+  icons: { icon: "/brand/matercove-emblem.png" },
   robots: { index: false, follow: false },
 };
 

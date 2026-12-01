@@ -12,7 +12,7 @@ export default function SupportPage() {
 
   return (
     <SiteLayout footer={<LandingFooter topHref="#main-content" />}>
-      <PageIntro eyebrow="MotherWell" title="Support">
+      <PageIntro eyebrow="Matercove" title="Support">
         <p>Get help with sign-in, your account, or using the app.</p>
       </PageIntro>
       <div className="container policy-content">

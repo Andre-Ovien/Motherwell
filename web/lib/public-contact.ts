@@ -6,15 +6,15 @@ function configuredEmail(value: string | undefined) {
 }
 
 export function supportEmail() {
-  return configuredEmail(process.env.MOTHERWELL_SUPPORT_EMAIL);
+  return configuredEmail(process.env.MATERCOVE_SUPPORT_EMAIL);
 }
 
 export function privacyEmail() {
-  return configuredEmail(process.env.MOTHERWELL_PRIVACY_EMAIL) ?? supportEmail();
+  return configuredEmail(process.env.MATERCOVE_PRIVACY_EMAIL) ?? supportEmail();
 }
 
 export function deletionRequestUrl() {
-  const configured = process.env.MOTHERWELL_ACCOUNT_DELETION_URL?.trim();
+  const configured = process.env.MATERCOVE_ACCOUNT_DELETION_URL?.trim();
   if (!configured) return;
 
   try {

@@ -13,9 +13,9 @@ export function LandingHeader() {
   const [open, setOpen] = useState(false);
   return (
     <header className="mw-header">
-      <a className="mw-wordmark" href="#home" aria-label="MotherWell home" onClick={() => setOpen(false)}>
-        <img src="/brand/motherwell-emblem.png" alt="" width="38" height="38" />
-        <span>MotherWell<span className="mw-wordmark-dot">.</span></span>
+      <a className="mw-wordmark" href="#home" aria-label="Matercove home" onClick={() => setOpen(false)}>
+        <img src="/brand/matercove-emblem.png" alt="" width="38" height="38" />
+        <span>Matercove<span className="mw-wordmark-dot">.</span></span>
       </a>
       <nav className="mw-header-links" aria-label="Main navigation">
         {links.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}
